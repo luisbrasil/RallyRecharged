@@ -1,0 +1,21 @@
+name: Windows build
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile and run smoke tests
+        shell: cmd
+        run: build.cmd
+      - name: Report launcher checksum
+        shell: pwsh
+        run: Get-FileHash 'dist/Rally Recharged.exe' -Algorithm SHA256

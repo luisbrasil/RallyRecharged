@@ -1,0 +1,44 @@
+# Rally Recharged
+
+An unofficial Windows mod for the English PC release of **Pac-Man World Rally**.
+Configure a modern display, calibrate a gamepad and switch menu prompts while playing.
+
+**1.1.3-dev** is the first source distribution. It is based on the private 1.1.2 build.
+It has a new app icon, generated button artwork and a revised font detector.
+It still needs full in-game testing before release.
+
+## Build and play
+
+1. Install the [build prerequisites](docs/Building.md). No game files are needed to compile.
+2. Run `build.cmd` from the repository root. It runs the smoke tests before compiling the launcher.
+3. Back up your profile. Copy only `dist/Rally Recharged.exe` next to your own `PMR.exe` and `Intrface.xpc`.
+4. Launch Rally Recharged, choose your display settings and select **Play**.
+
+Read the [player guide](docs/PlayerGuide.txt) for controls, troubleshooting and removal.
+Check [security notes](SECURITY.md) before running a development build.
+
+## Current features
+
+- Monitor names, supported modes up to 3840 × 2160, fullscreen, windowed and borderless output.
+- Keyboard bindings, gamepad calibration and display settings saved between sessions.
+- Keyboard, Xbox-style and PlayStation-style confirm/back symbols in supported menus.
+  The mod updates game textures directly. Recognition depends on the font and controller driver.
+- Local input status report and a backup of the previous settings file.
+
+Shared multiplayer progression is under investigation. This build does not change trophies,
+unlock rules or save data. See the [research notes](docs/Progression.md) and [roadmap](ROADMAP.md).
+
+## How it works
+
+The [C# launcher](src/launcher/Launcher.cs) checks the exact game executable, then creates
+two local variants for display modes and extracts the [32-bit graphics module](src/graphics/Rally.cpp).
+The module forwards OpenGL and GLU calls, recognizes compatible font textures and responds
+to input changes. [Python](tools/assets.py) generates the artwork at build time.
+
+## Contributing and license
+
+See [Contributing](CONTRIBUTING.md) and the [changelog](CHANGELOG.md).
+The mod source is licensed under [GPL-3.0-only](LICENSE). This license covers the mod's own
+code and artwork. The original game, trademarks and other third-party material remain the
+property of their respective owners. No game files are included. This project is independent
+of the original developers and publisher.
