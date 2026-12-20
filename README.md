@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/rally-recharged.png" width="128" height="128" alt="Rally Recharged"></p>
+
 # Rally Recharged
 
 An unofficial Windows mod for the English PC release of **Pac-Man World Rally**.

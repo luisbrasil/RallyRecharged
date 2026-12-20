@@ -2,7 +2,8 @@
 
 ## 1.1.3-dev — Unreleased
 - First standalone source tree under the Rally Recharged name.
-- Generate original launcher and prompt graphics from source.
+- Use the yellow pixel R with a checkered stem for the launcher and repository.
+- Generate the icon and prompt graphics from source.
 - Recognize supported font variants by compact fingerprints.
 - Add Windows build instructions, automated smoke tests and a CI workflow.
 

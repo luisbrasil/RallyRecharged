@@ -1,4 +1,4 @@
-"""Generate the original speed badge and input symbols with Python's standard library."""
+"""Generate the Rally Recharged pixel R and input symbols with Python's standard library."""
 import struct
 import zlib
 from pathlib import Path
@@ -7,7 +7,8 @@ OUT = Path(__file__).resolve().parents[1] / "build"
 CLEAR = (0, 0, 0, 0)
 INK = (15, 26, 49, 255)
 WHITE = (250, 252, 255, 255)
-GOLD = (255, 200, 33, 255)
+GOLD = (255, 205, 0, 255)
+NAVY = (16, 26, 57, 255)
 
 
 def raster(width, height, pixel):
@@ -32,16 +33,23 @@ def png(size, rgba):
 
 
 def badge(x, y):
-    if max(0, abs(x-32)-17)**2 + max(0, abs(y-32)-17)**2 > 14**2:
+    """Draw on a 16-unit grid so each checker stays visible at 16 px."""
+    if max(0, abs(x-8)-6)**2 + max(0, abs(y-8)-6)**2 > 4:
         return CLEAR
-    if y > 46:
-        return WHITE if (int(x/8) + int((y-46)/8)) % 2 else INK
-    if 7 < y < 43:
-        left = 31 - (y-7)*.77 if y < 27 else 30 - (y-27)*.42
-        right = 47 - (y-7)*.8 if y < 21 else 49 - (y-21)*1.17
-        if left < x < right:
-            return GOLD
-    return INK
+    x, y = int(x), int(y)
+    if 3 <= x < 6 and 11 <= y < 13:
+        return GOLD if (x+y) % 2 == 0 else NAVY
+    if 3 <= x < 6 and 3 <= y < 11:
+        return GOLD
+    if 6 <= x < 13 and 3 <= y < 9:
+        if x == 12 and y in (3, 8):
+            return NAVY
+        if x < 10 and 5 <= y < 7:
+            return NAVY
+        return GOLD
+    if 9 <= y < 13 and y-2 <= x < y+1:
+        return GOLD
+    return NAVY
 
 
 LETTERS = {
@@ -89,7 +97,7 @@ if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     images = []
     for size in [16, 32, 48, 64, 128, 256]:
-        im = png(size, raster(size, size, lambda x, y: badge(x*64/size, y*64/size)))
+        im = png(size, raster(size, size, lambda x, y: badge(x*16/size, y*16/size)))
         images.append((size, im))
     index = struct.pack("<HHH", 0, 1, len(images))
     offset = len(index) + len(images)*16
