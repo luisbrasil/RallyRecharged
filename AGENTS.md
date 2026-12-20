@@ -26,3 +26,15 @@ to code, artwork, audio, documentation, tests, build outputs and releases.
 If rights are unclear, leave the material out and use an original substitute
 where possible. Flag the specific uncertainty for the maintainer before
 including it. Continue work on unaffected parts of the project.
+
+## 2. Preserve individual Git authorship
+
+Use the contributor's configured Git identity for new commits. For work on
+behalf of the maintainer, use the repository-local identity linked to
+@luisbrasil and the account's GitHub noreply address. Keep personal email
+addresses private and leave global Git settings unchanged.
+
+Check the author and committer before publishing. Never substitute a generic
+project identity or assign another contributor's work to the maintainer.
+Preserve original authors and co-author credits when integrating changes.
+Get explicit approval before rewriting published history.
