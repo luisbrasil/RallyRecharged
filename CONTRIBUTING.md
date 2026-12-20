@@ -1,5 +1,7 @@
 # Contributing
 
+Read the [project guidelines](AGENTS.md) before contributing code or assets.
+
 Use English for code, documentation, issues and pull requests. Start with a small,
 reproducible case. Check the [roadmap](ROADMAP.md) before proposing a large feature.
 

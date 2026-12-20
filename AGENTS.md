@@ -1,0 +1,28 @@
+# Rally Recharged project guidelines
+
+## 1. Respect copyright first
+
+Start every change by checking where the material comes from and whether we
+have permission to use, modify and distribute it as planned. Apply this rule
+to code, artwork, audio, documentation, tests, build outputs and releases.
+
+- Prefer original implementations, original artwork and synthetic test data.
+  For third-party material, record the source, author, license or permission
+  and required notices. Check compatibility with the project's GPL-3.0-only
+  license before incorporating it. Preserve applicable third-party notices.
+- Keep the game separate. Require players to supply their own copy. Never
+  commit or distribute original or modified game executables, archives,
+  extracted assets or copies embedded in source arrays or generated files.
+- Document compatibility findings in our own words. Keep disassembly,
+  decompiler output and private game samples outside the repository. Explain
+  observed behavior and write independent implementations.
+- Use original branding for the launcher and project. Use the game's title
+  to identify compatibility and make the project's unofficial status clear.
+  Avoid official logos, character artwork and any suggestion of endorsement.
+- Before sharing, inspect the staged changes, generated resources and actual
+  release archive. Check that a clean checkout builds without game files.
+  Keep private backups and local test fixtures out of published artifacts.
+
+If rights are unclear, leave the material out and use an original substitute
+where possible. Flag the specific uncertainty for the maintainer before
+including it. Continue work on unaffected parts of the project.
