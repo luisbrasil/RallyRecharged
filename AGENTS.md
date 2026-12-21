@@ -38,3 +38,15 @@ Check the author and committer before publishing. Never substitute a generic
 project identity or assign another contributor's work to the maintainer.
 Preserve original authors and co-author credits when integrating changes.
 Get explicit approval before rewriting published history.
+
+## 3. Use Conventional Commits
+
+Write every commit subject in English using a lowercase type, a colon, a
+space and a short imperative description. Choose the type by intent.
+
+- `feat: add player assignment to the launcher` for new features.
+- `fix: prevent keyboard input from controlling both players` for bug fixes.
+- `chore: update contributor guidelines` for maintenance and tooling.
+
+Keep unrelated changes in separate commits. Check the subject and the staged
+diff before committing. Apply this convention to new commits only.
