@@ -9,8 +9,8 @@ using System.Windows.Forms;
 using System.Runtime.InteropServices;
 [assembly:System.Reflection.AssemblyTitle("Rally Recharged")]
 [assembly:System.Reflection.AssemblyProduct("Rally Recharged • Community Mod")]
-[assembly:System.Reflection.AssemblyVersion("1.2.2.0")]
-[assembly:System.Reflection.AssemblyFileVersion("1.2.2.0")]
+[assembly:System.Reflection.AssemblyVersion("0.1.0.0")]
+[assembly:System.Reflection.AssemblyFileVersion("0.1.0.0")]
 partial class Rally : Form
 {
     [DllImport("user32.dll")]
@@ -43,7 +43,7 @@ partial class Rally : Form
     ComboBox mon, res, windowMode, player1, player2;
     static string GameFile(bool full, int layout)
     {
-        return (full ? "Full122" : "Rally122") + (layout == 0 ? "" : "_" + layout.ToString("D2")) + ".exe";
+        return (full ? "Full010" : "Rally010") + (layout == 0 ? "" : "_" + layout.ToString("D2")) + ".exe";
     }
 
     static Process Running(bool full)
@@ -399,7 +399,7 @@ partial class Rally : Form
         if (File.Exists(file))
         {
             if (Hash(File.ReadAllBytes(file)) != Hash(bytes))
-                throw new Exception(name + " differs from the 1.2.2 build. Move it to a backup folder and relaunch.");
+                throw new Exception(name + " differs from the 0.1.0 build. Move it to a backup folder and relaunch.");
             return;
         }
         string temp = file + "." + Guid.NewGuid() + ".tmp";
@@ -412,7 +412,7 @@ partial class Rally : Form
         if (!File.Exists(original) || !File.Exists(Path.Combine(dir, "Intrface.xpc")))
             throw new Exception("Put Rally Recharged.exe next to PMR.exe and Intrface.xpc.");
         ReadOriginal();
-        Supply("Rally122.dll", Resource("Rally122.dll"));
+        Supply("Rally010.dll", Resource("Rally010.dll"));
         Directory.CreateDirectory(docs);
         if (!File.Exists(ini))
             File.WriteAllBytes(ini, Resource("default.ini"));
@@ -456,12 +456,12 @@ partial class Rally : Form
     static string PrepareSession(bool full, int layout)
     {
         byte[] b = ReadOriginal();
-        Encoding.ASCII.GetBytes("Rally122.dll").CopyTo(b, 0x10887a);
+        Encoding.ASCII.GetBytes("Rally010.dll").CopyTo(b, 0x10887a);
         BitConverter.GetBytes(0x10887a).CopyTo(b, 0x108078);
         if (!full)
             foreach (int offset in new[] { 783338, 783383, 783400, 783733 })
                 new byte[] { 131, 196, 8, 49, 192, 144 }.CopyTo(b, offset);
-        if (Hash(b) != (full ? "0E7E9DBC03777FF1A1909EF9F3354CCC5A507BFB03874F8334B4B9D77DEF4259" : "9A41F0FE7C56D59098A8AE62668CE18A672C518B1333BEF2C039ADCECD08883E"))
+        if (Hash(b) != (full ? "EDD5C3CED46C1DD15B83274BBDCD0DFE2E87C23C1491A7F56827D98CAC93532E" : "25513E9DF54A2957993F06519FB1C5611DFC39B20DCB86EEF83349202ABCC8FB"))
             throw new Exception("Game build verification failed.");
         AssignInputs(b, layout);
         string name = GameFile(full, layout);
@@ -482,7 +482,7 @@ partial class Rally : Form
         var d = Block(text, "Display Settings");
         game = Running(false);
         opened = game != null;
-        Text = "Pac-Man World Rally  |  Rally Recharged 1.2.2";
+        Text = "Pac-Man World Rally  |  Rally Recharged 0.1.0";
         BackColor = Color.FromArgb(17, 26, 43);
         ForeColor = Color.White;
         Font = new Font("Segoe UI", 9.5f);

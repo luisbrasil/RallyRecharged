@@ -10,14 +10,14 @@ python tools\assets.py || exit /b 1
 if not exist dist mkdir dist
 pushd build
 set "LIBS=opengl32.lib glu32.lib winmm.lib xinput.lib user32.lib gdi32.lib"
-cl /nologo /std:c++17 /EHsc /O2 /MT /I. /LD ..\src\graphics\Rally.cpp ..\src\input\Controllers.cpp /link dinput8.lib dxguid.lib /DEF:..\src\graphics\Rally122.def /OUT:Rally122.dll %LIBS% || exit /b 1
+cl /nologo /std:c++17 /EHsc /O2 /MT /I. /LD ..\src\graphics\Rally.cpp ..\src\input\Controllers.cpp /link dinput8.lib dxguid.lib /DEF:..\src\graphics\Rally010.def /OUT:Rally010.dll %LIBS% || exit /b 1
 cl /nologo /std:c++17 /EHsc /O2 /MT /I. /I..\src\graphics ..\tests\Smoke.cpp /link /OUT:Smoke.exe %LIBS% || exit /b 1
 Smoke.exe || exit /b 1
 popd
 set "CSC=%windir%\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 "%CSC%" /nologo /codepage:65001 /platform:x86 /main:AssignmentTests /out:build\AssignmentTests.exe tests\AssignmentTests.cs src\launcher\Launcher.cs src\launcher\Players.cs || exit /b 1
 build\AssignmentTests.exe || exit /b 1
-"%CSC%" /nologo /codepage:65001 /platform:x86 /target:winexe /win32icon:build\Rally.ico /resource:build\icon.png,icon.png /resource:build\Rally122.dll,Rally122.dll /resource:src\launcher\default.ini,default.ini "/out:dist\Rally Recharged.exe" src\launcher\Launcher.cs src\launcher\Players.cs || exit /b 1
+"%CSC%" /nologo /codepage:65001 /platform:x86 /target:winexe /win32icon:build\Rally.ico /resource:build\icon.png,icon.png /resource:build\Rally010.dll,Rally010.dll /resource:src\launcher\default.ini,default.ini "/out:dist\Rally Recharged.exe" src\launcher\Launcher.cs src\launcher\Players.cs || exit /b 1
 copy /y docs\PlayerGuide.txt dist\README.txt >nul
 copy /y LICENSE dist\LICENSE.txt >nul
 echo Built dist\Rally Recharged.exe
