@@ -12,7 +12,7 @@ Get-FileHash '.\dist\Rally Recharged.exe' -Algorithm SHA256
 ```
 
 The script locates Visual Studio with vswhere, selects x86 and generates all artwork in
-build/. It links Rally122.dll (including src/input/Controllers.cpp) against the Windows SDK, runs tests/Smoke.cpp, then embeds
+build/. It links Rally010.dll (including src/input/Controllers.cpp) against the Windows SDK, runs tests/Smoke.cpp, then embeds
 the DLL, icon and default bindings in the launcher with the .NET Framework compiler.
 The tests cover input transitions, controller classification, generated symbol coverage,
 blank texture rejection and 76 exported functions. AssignmentTests.cs checks twenty device pairs, reconnect order, routing offsets and session filenames. The launcher targets x86 to call the DirectInput functions in the same DLL. No game process is started.

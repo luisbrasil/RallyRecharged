@@ -1,11 +1,11 @@
 # Security
 
-Development builds generate local game variants. Review the source before running them.
+Rally Recharged generates local game variants. Review the source before running them.
 Never disable antivirus protection or add exclusions to install this mod.
 
 Windows Defender previously reported Trojan:Win32/Bearfoos.A!ml for Rally111.exe,
 a locally generated game variant from the private 1.1.1 release. A later scan did not
-reproduce the alert. The cause remains unconfirmed. The development snapshot has
+reproduce the alert. The cause remains unconfirmed. This project has
 not received independent security clearance.
 
 If a warning appears, stop and leave the file quarantined. Record the detected file name,
