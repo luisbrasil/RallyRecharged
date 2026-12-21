@@ -124,7 +124,7 @@ static unsigned __stdcall watch(void *)
     WNDCLASSW wc = {};
     wc.lpfnWndProc = events;
     wc.hInstance = GetModuleHandleW(nullptr);
-    wc.lpszClassName = L"Rally113ControllerEvents";
+    wc.lpszClassName = L"Rally122ControllerEvents";
     RegisterClassW(&wc);
     HWND notification = CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, wc.lpszClassName, L"", WS_POPUP, 0, 0, 0,
                                         0, nullptr, nullptr, wc.hInstance, nullptr);
@@ -211,7 +211,7 @@ static unsigned __stdcall watch(void *)
                 if (!_wfopen_s(&file, path, L"w") && file)
                 {
                     fprintf(file,
-                            "Rally 1.1.3\nInput paths: %d\nCurrent prompts: %s\nTexture candidates: %d\nMatched fonts: "
+                            "Rally 1.2.2\nInput paths: %d\nCurrent prompts: %s\nTexture candidates: %d\nMatched fonts: "
                             "%d\nPrompt updates: %d\nLast format: %x\nGLU uploads: %d\nGL uploads: %d\nKeyboard "
                             "switches: %d\nGamepad switches: %d\n",
                             count,

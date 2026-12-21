@@ -38,3 +38,28 @@ Check the author and committer before publishing. Never substitute a generic
 project identity or assign another contributor's work to the maintainer.
 Preserve original authors and co-author credits when integrating changes.
 Get explicit approval before rewriting published history.
+
+## 3. Use Conventional Commits
+
+Write every commit subject in English using a lowercase type, a colon, a
+space and a short imperative description. Choose the type by intent.
+
+- `feat: add player assignment to the launcher` for new features.
+- `fix: prevent keyboard input from controlling both players` for bug fixes.
+- `chore: update contributor guidelines` for maintenance and tooling.
+
+Keep unrelated changes in separate commits. Check the subject and the staged
+diff before committing. Apply this convention to new commits only.
+
+## 4. Use one branch per feature and require approval to merge
+
+1. Start each feature, independent fix or maintenance task on its own branch
+   from the latest `main`. Keep related tests, documentation and review fixes
+   on that branch. Start a separate branch for unrelated work.
+2. Test the change and push only the working branch. Never commit or push
+   directly to `main`.
+3. Always open a pull request targeting `main`. Describe the changes, test
+   results and any remaining manual checks. Share the PR link with @luisbrasil.
+4. Leave the PR open until @luisbrasil explicitly authorizes merging that PR.
+   Passing checks, a clean merge and permission to push or open a PR do not
+   count as merge approval. Do not enable auto-merge.

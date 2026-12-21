@@ -30,9 +30,9 @@ int main()
             visible += pair[i] != 0;
         assert(visible > 250);
     }
-    auto lib = LoadLibraryW(L"Rally113.dll");
+    auto lib = LoadLibraryW(L"Rally122.dll");
     assert(lib);
-    std::ifstream defs("../src/graphics/Rally113.def");
+    std::ifstream defs("../src/graphics/Rally122.def");
     std::string line;
     int n = 0;
     while (std::getline(defs, line))
@@ -44,6 +44,6 @@ int main()
         assert(GetProcAddress(lib, line.substr(first, pos - first).c_str()));
         n++;
     }
-    assert(n == 72);
-    puts("Input, prompt generation and 72 graphics exports passed.");
+    assert(n == 76);
+    puts("Input, prompt generation and 76 graphics exports passed.");
 }
