@@ -9,9 +9,9 @@ using System.Windows.Forms;
 using System.Runtime.InteropServices;
 [assembly:System.Reflection.AssemblyTitle("Rally Recharged")]
 [assembly:System.Reflection.AssemblyProduct("Rally Recharged • Community Mod")]
-[assembly:System.Reflection.AssemblyVersion("1.2.1.0")]
-[assembly:System.Reflection.AssemblyFileVersion("1.2.1.0")]
-class Rally : Form
+[assembly:System.Reflection.AssemblyVersion("1.2.2.0")]
+[assembly:System.Reflection.AssemblyFileVersion("1.2.2.0")]
+partial class Rally : Form
 {
     [DllImport("user32.dll")]
     static extern IntPtr SetThreadDpiAwarenessContext(IntPtr c);
@@ -41,60 +41,31 @@ class Rally : Form
     string[] kb = "W S D A E Z C - Q R ESCAPE RETURN ESCAPE".Split(' '), joy = "1 0 - - 5 - - 4 2 3 9 1 0".Split(' ');
     ComboBox[] k = new ComboBox[13], j = new ComboBox[13];
     ComboBox mon, res, windowMode, player1, player2;
-    static readonly string[] Layouts = { "Auto", "PadKeyboard", "KeyboardPad" };
-    static string PlayerFile { get { return Path.Combine(docs, "RallyPlayers.txt"); } }
-
     static string GameFile(bool full, int layout)
     {
-        return (full ? "Full121" : "Rally121") + new[] { "", "PK", "KP" }[layout] + ".exe";
+        return (full ? "Full122" : "Rally122") + (layout == 0 ? "" : "_" + layout.ToString("D2")) + ".exe";
     }
 
     static Process Running(bool full)
     {
-        foreach (int id in Enumerable.Range(0, Layouts.Length))
+        var names = Enumerable.Range(0,26).Select(i => GameFile(full,i)).ToArray();
+        Process match = null;
+        foreach (var proc in Process.GetProcesses())
         {
-            string name = GameFile(full, id);
-            foreach (var proc in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(name)))
+            try
             {
-                try
-                {
-                    if (string.Equals(proc.MainModule.FileName, Path.Combine(dir, name), StringComparison.OrdinalIgnoreCase))
-                        return proc;
-                }
-                catch (InvalidOperationException) { }
-                proc.Dispose();
+                string name = proc.ProcessName + ".exe";
+                if (match == null && names.Contains(name, StringComparer.OrdinalIgnoreCase) &&
+                    string.Equals(proc.MainModule.FileName, Path.Combine(dir, name), StringComparison.OrdinalIgnoreCase))
+                    match = proc;
             }
+            catch (InvalidOperationException) { }
+            catch (System.ComponentModel.Win32Exception) { }
+            finally { if (proc != match) proc.Dispose(); }
         }
-        return null;
+        return match;
     }
 
-    void AddAssignment()
-    {
-        L("PLAYER 1", 26, 358, 165).ForeColor = gold;
-        L("PLAYER 2", 199, 358, 165).ForeColor = gold;
-        player1 = Add<ComboBox>("", 26, 381, 165, 28);
-        player2 = Add<ComboBox>("", 199, 381, 169, 28);
-        player1.AccessibleName = "Player 1 input";
-        player2.AccessibleName = "Player 2 input";
-        foreach (var box in new[] { player1, player2 })
-            box.Items.AddRange(new[] { "Auto", "Gamepad 1", "Keyboard" });
-        var hint = Add<Label>("", 26, 412, 345, 39);
-        hint.ForeColor = muted;
-        player1.SelectedIndexChanged += delegate {
-            int selected = player1.SelectedIndex;
-            player2.SelectedIndex = Partner(selected);
-            hint.Text = selected == 0 ? "Original input routing. Use for solo play or multiple gamepads."
-                                      : "Two players only. Connect one gamepad before starting the game.";
-        };
-        player2.SelectedIndexChanged += delegate { player1.SelectedIndex = Partner(player2.SelectedIndex); };
-        int saved = File.Exists(PlayerFile) ? Array.IndexOf(Layouts, File.ReadAllText(PlayerFile).Trim()) : 0;
-        player1.SelectedIndex = Math.Max(0, saved);
-    }
-
-    static int Partner(int selection)
-    {
-        return selection == 0 ? 0 : 3 - selection;
-    }
     CheckBox movies, shadows, low;
     Label status;
     Button play;
@@ -337,7 +308,7 @@ class Rally : Form
             text = updated;
         }
         File.WriteAllLines(pref, new[] { screens[mon.SelectedIndex].DeviceName, windowMode.Text });
-        File.WriteAllText(PlayerFile, Layouts[player1.SelectedIndex]);
+        StorePair();
         status.Text = "Settings saved.";
     }
     [DllImport("winmm.dll")]
@@ -428,7 +399,7 @@ class Rally : Form
         if (File.Exists(file))
         {
             if (Hash(File.ReadAllBytes(file)) != Hash(bytes))
-                throw new Exception(name + " differs from the 1.2.1 build. Move it to a backup folder and relaunch.");
+                throw new Exception(name + " differs from the 1.2.2 build. Move it to a backup folder and relaunch.");
             return;
         }
         string temp = file + "." + Guid.NewGuid() + ".tmp";
@@ -441,7 +412,7 @@ class Rally : Form
         if (!File.Exists(original) || !File.Exists(Path.Combine(dir, "Intrface.xpc")))
             throw new Exception("Put Rally Recharged.exe next to PMR.exe and Intrface.xpc.");
         ReadOriginal();
-        Supply("Rally121.dll", Resource("Rally121.dll"));
+        Supply("Rally122.dll", Resource("Rally122.dll"));
         Directory.CreateDirectory(docs);
         if (!File.Exists(ini))
             File.WriteAllBytes(ini, Resource("default.ini"));
@@ -458,49 +429,41 @@ class Rally : Form
     static void AssignInputs(byte[] b, int layout)
     {
         if (layout == 0) return;
-        if (layout != 1 && layout != 2) throw new ArgumentOutOfRangeException("layout");
-        byte pad = (byte)(layout - 1);
-        // Skip the keyboard registration for the pad slot. The other player
-        // uses the customized Keyboard1 bindings, including interface actions.
-        if (pad == 0)
-            new byte[] { 0xeb, 0x16 }.CopyTo(b, 0x766b7);
-        else
+        int a = (layout - 1) / 5, c = (layout - 1) % 5;
+        if (layout < 1 || layout > 25 || a == c) throw new ArgumentOutOfRangeException("layout");
+
+        // Slot 4 is the keyboard. Keep exactly one keyboard registration or skip both.
+        if (a == 4)
             new byte[] { 0xeb, 0x19 }.CopyTo(b, 0x766cf);
-        // The native map index is (slot << 7) + slot, scaled by eight.
-        // Clear the final sum, keeping the destination player in EBX intact.
-        // Clearing only the first term points P2 eight bytes into the map.
+        else
+            new byte[] { 0xeb, (byte)(c == 4 ? 0x16 : 0x31) }.CopyTo(b, 0x766b7);
+        // Clear the final map index, preserving the owner (including P2).
         new byte[] { 0x31, 0xc0 }.CopyTo(b, 0x13c53);
 
-        // In the two-player preset, only visit the selected pad owner for
-        // device lookup. Always request the game's first DirectInput pad.
-        // Keep the original device priority list, callback and player stride.
+        // Select raw DirectInput slots instead of applying the game's device
+        // type priority. Keep the native registration, maps and polling loop.
         new byte[] {
-            0x33, 0xff, 0x8d, 0x5e, 0x18, 0x83, 0xff, pad, 0x75, 0x46,
-            0xff, 0xb6, 0xb0, 0x9f, 0, 0, 0x6a, 0, 0x8b, 0xcd
+            0x33, 0xff, 0x8d, 0x5e, 0x18, 0x83, 0xff, 2, 0x73, 0x54,
+            0xb8, 0, 0, 0, 0, 0x85, 0xff, 0x74, 6, 0xb8, 0, 0, 0, 0, 0x90
         }.CopyTo(b, 0x7671b);
-        b[0x76778] = 0xa7; // Repeat the slot check for each subsequent player.
+        BitConverter.GetBytes(a == 4 ? -1 : a).CopyTo(b, 0x76726);
+        BitConverter.GetBytes(c == 4 ? -1 : c).CopyTo(b, 0x7672f);
+        // Skip unavailable devices rather than passing null to registration.
+        new byte[] { 0x84, 0xd2, 0x74, 0x18, 0x8b, 0xcb, 0x90, 0x90 }.CopyTo(b, 0x7674f);
+        b[0x76778] = 0xa7;
     }
-
-    static readonly string[] Expected = {
-        "C98F45EB1D690379C65D878A003A5C8DDF81797D0B0812694335C063D6F198F9",
-        "BC38296D029413003EA8948B9D410A455C6F6A52549F216EE46D8C7E9CA1AFAE",
-        "DA4DBA0167EC874BA8B4CBDC34EB80F8FEC98A6C16ED7B8F7CF5A9D5A2459A7E",
-        "D246FA1E9D0D1DCE287279FF85AB185FD2B25369E74FB614116784C96A1E523C",
-        "E8C492366CA73ACCCC984FF0AC1B3A4F37BBC2097D3C24FAEADE04BA1CD000EC",
-        "5AD9AB83E8E2C5A19F66D8716A0C99BE12667C4A89A3D6D36D5FF6C3135134BD"
-    };
 
     static string PrepareSession(bool full, int layout)
     {
         byte[] b = ReadOriginal();
-        Encoding.ASCII.GetBytes("Rally121.dll").CopyTo(b, 0x10887a);
+        Encoding.ASCII.GetBytes("Rally122.dll").CopyTo(b, 0x10887a);
         BitConverter.GetBytes(0x10887a).CopyTo(b, 0x108078);
-        AssignInputs(b, layout);
         if (!full)
             foreach (int offset in new[] { 783338, 783383, 783400, 783733 })
                 new byte[] { 131, 196, 8, 49, 192, 144 }.CopyTo(b, offset);
-        if (Hash(b) != Expected[layout * 2 + (full ? 0 : 1)])
+        if (Hash(b) != (full ? "0E7E9DBC03777FF1A1909EF9F3354CCC5A507BFB03874F8334B4B9D77DEF4259" : "9A41F0FE7C56D59098A8AE62668CE18A672C518B1333BEF2C039ADCECD08883E"))
             throw new Exception("Game build verification failed.");
+        AssignInputs(b, layout);
         string name = GameFile(full, layout);
         Supply(name, b);
         return name;
@@ -519,7 +482,7 @@ class Rally : Form
         var d = Block(text, "Display Settings");
         game = Running(false);
         opened = game != null;
-        Text = "Pac-Man World Rally  |  Rally Recharged 1.2.1";
+        Text = "Pac-Man World Rally  |  Rally Recharged 1.2.2";
         BackColor = Color.FromArgb(17, 26, 43);
         ForeColor = Color.White;
         Font = new Font("Segoe UI", 9.5f);
@@ -762,7 +725,7 @@ class Rally : Form
         device = screen.DeviceName;
         if (!opened)
         {
-            string session = PrepareSession(full && screen.Primary, player1.SelectedIndex);
+            string session = PrepareSession(full && screen.Primary, LaunchLayout());
             if (full && screen.Primary)
             {
                 Save();

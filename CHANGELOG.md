@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.2 - Testing
+- Pick two named gamepads or one gamepad and a keyboard.
+- Identify controllers by pressing a button and remember assignments by DirectInput instance ID.
+- Detect device changes in the launcher and block missing assignments at launch.
+
 ## 1.2.1 - Testing
 - Correct the eight-byte keyboard map offset for Player 2 in mixed input mode.
 - Test the full index calculation for both keyboard owners.

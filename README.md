@@ -5,10 +5,10 @@
 An unofficial Windows mod for the English PC release of **Pac-Man World Rally**.
 Configure a modern display, calibrate a gamepad and switch menu prompts while playing.
 
-**1.2.1 testing build** adds separate gamepad and keyboard assignments for local two-player races.
-Choose **Gamepad 1** for Player 1 and **Keyboard** for Player 2, or swap them.
-Choose **Auto** for solo play or the game's original device routing.
-Physical split-screen testing is still in progress.
+**1.2.2 testing build** lets each local player select a controller by name.
+Click **Identify** on a player row and press a button on the desired controller.
+You can also assign the keyboard to either player. Select **Auto** for solo play.
+Two physical controllers still need in-game validation.
 
 ## Build and play
 
