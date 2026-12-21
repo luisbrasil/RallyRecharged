@@ -5,12 +5,27 @@
 An unofficial Windows mod for the English PC release of **Pac-Man World Rally**.
 Configure a modern display, calibrate a gamepad and switch menu prompts while playing.
 
-**1.2.2 testing build** lets each local player select a controller by name.
+**Version 0.1.0** lets each local player select a controller by name.
 Click **Identify** on a player row and press a button on the desired controller.
 You can also assign the keyboard to either player. Select **Auto** for solo play.
 Two physical controllers still need in-game validation.
 
-## Build and play
+## Install and play
+
+Download the Windows ZIP from [Releases](https://github.com/luisbrasil/RallyRecharged/releases).
+Back up your profile and game folder. Extract the ZIP separately, then copy only
+`Rally Recharged.exe` next to your own supported `PMR.exe` and `Intrface.xpc`.
+See the [player guide](docs/PlayerGuide.txt) for the supported executable hash.
+
+### Optional multiplayer support
+
+Solo play works without DeMoPEx. Rally Recharged is compatible with
+[DeMoPEx 1.1.3 Random Edition by Super M 795](https://gamebanana.com/mods/587432).
+Install it separately for split-screen and LAN multiplayer. For online play over
+a virtual LAN, follow the DeMoPEx author's instructions. We have not tested online play.
+Rally Recharged assigns input devices and does not provide an online service.
+
+## Build from source
 
 1. Install the [build prerequisites](docs/Building.md). No game files are needed to compile.
 2. Run `build.cmd` from the repository root. It runs the smoke tests before compiling the launcher.
@@ -18,7 +33,7 @@ Two physical controllers still need in-game validation.
 4. Launch Rally Recharged, choose your display settings and select **Play**.
 
 Read the [player guide](docs/PlayerGuide.txt) for controls, troubleshooting and removal.
-Check [security notes](SECURITY.md) before running a development build.
+Check [security notes](SECURITY.md) before running the launcher.
 
 ## Current features
 
