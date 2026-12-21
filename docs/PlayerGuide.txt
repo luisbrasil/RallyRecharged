@@ -1,4 +1,4 @@
-RALLY RECHARGED 1.1.3-dev  |  Pac-Man World Rally for Windows
+RALLY RECHARGED 1.2.2  |  Pac-Man World Rally for Windows
 Unofficial community mod - English edition - Preview build
 
 Development snapshot. Back up your profile and game directory before testing.
@@ -6,11 +6,31 @@ Development snapshot. Back up your profile and game directory before testing.
 QUICK START
 1. Close the game. Extract Rally Recharged.exe next to PMR.exe and Intrface.xpc.
    Use a writable folder. Keep a copy of your previous launcher if upgrading.
-2. Run Rally Recharged.exe. It builds Rally113.exe and Full113.exe from your
-   local PMR.exe and extracts Rally113.dll. Keep these three files together.
+2. Run Rally Recharged.exe. It extracts Rally122.dll. Play builds the selected
+   local game variant from your PMR.exe. Keep the files together.
    Your original executable and XPC archives remain untouched.
 3. Choose the monitor, resolution and window mode. Save stores your choices.
    Play saves and launches the mod. Open Original Launcher bypasses the mod.
+
+TWO-PLAYER INPUT
+Select a controller by name for each player or choose Keyboard for one player.
+To tell similar devices apart, click Identify in the desired row and press a
+face button on that controller. Release any held buttons first. Assigning the
+other player's device swaps the choices. Pick Auto in either row for solo play
+or the game's original routing. Choose two players inside the game as usual.
+
+Save or Play remembers your choices in RallyPlayers.txt. The launcher uses
+DirectInput instance IDs and checks the current device order at launch. Up to
+four attached DirectInput controllers can be listed. Numbers show the current
+order, not permanent IDs. Connect both before Play and leave them connected.
+If a saved device is offline, reconnect it or choose another one. Changing
+ports or switching from USB to Bluetooth may require selecting it again.
+If a controller is listed twice by a virtual driver, use only one instance.
+
+Both controllers share the game's button settings. Assignments affect who
+controls each racer. Some menus may still use global navigation. Prompts
+follow the most recent input. Arrow keys and Enter navigate with Keyboard.
+Close the game to change assignments. If stuck, use Alt+F4 and select Auto.
 
 LIVE MENU PROMPTS
 The last active device selects the confirm and back symbols during play.
@@ -67,7 +87,9 @@ Previous fixed A/B font patches can stay installed. This release does not
 modify or restore XPC files. Keep any older Rally Backup folder. To undo
 an older patch, use its corresponding restore tool or original files.
 To play without live prompts, close the mod and use Play.exe. You may then
-remove Rally Recharged.exe, Full113.exe, Rally113.exe and Rally113.dll.
+remove Rally Recharged.exe, Rally122.dll, Full122.exe and Rally122.exe,
+plus any generated Full122_NN.exe or Rally122_NN.exe variants (NN is a number).
+Delete RallyPlayers.txt to reset the saved player assignment.
 Settings.ini in Documents\Pac-Man World Rally is shared with the original.
 Settings.ini.launcher.bak stores the settings before the last launcher change.
 

@@ -1,4 +1,4 @@
-LIBRARY Rally113
+LIBRARY Rally122
 EXPORTS
  glLoadIdentity=OPENGL32.glLoadIdentity
  glOrtho=OPENGL32.glOrtho
@@ -73,3 +73,8 @@ EXPORTS
  gluNewQuadric=GLU32.gluNewQuadric
  gluDeleteQuadric=GLU32.gluDeleteQuadric
  gluPerspective=GLU32.gluPerspective
+
+ ListPads=_ListPads@4
+ StartIdentify=_StartIdentify@12
+ IdentifyPress=_IdentifyPress@0
+ StopIdentify=_StopIdentify@0
