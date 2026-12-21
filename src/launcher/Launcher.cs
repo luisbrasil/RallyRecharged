@@ -9,8 +9,8 @@ using System.Windows.Forms;
 using System.Runtime.InteropServices;
 [assembly:System.Reflection.AssemblyTitle("Rally Recharged")]
 [assembly:System.Reflection.AssemblyProduct("Rally Recharged • Community Mod")]
-[assembly:System.Reflection.AssemblyVersion("1.1.3.0")]
-[assembly:System.Reflection.AssemblyFileVersion("1.1.3.0")]
+[assembly:System.Reflection.AssemblyVersion("1.2.0.0")]
+[assembly:System.Reflection.AssemblyFileVersion("1.2.0.0")]
 class Rally : Form
 {
     [DllImport("user32.dll")]
@@ -40,7 +40,61 @@ class Rally : Form
                        "Weapon|Guardian|Power Pellet|Pause|Interface Accept|Interface Back").Split('|');
     string[] kb = "W S D A E Z C - Q R ESCAPE RETURN ESCAPE".Split(' '), joy = "1 0 - - 5 - - 4 2 3 9 1 0".Split(' ');
     ComboBox[] k = new ComboBox[13], j = new ComboBox[13];
-    ComboBox mon, res, windowMode;
+    ComboBox mon, res, windowMode, player1, player2;
+    static readonly string[] Layouts = { "Auto", "PadKeyboard", "KeyboardPad" };
+    static string PlayerFile { get { return Path.Combine(docs, "RallyPlayers.txt"); } }
+
+    static string GameFile(bool full, int layout)
+    {
+        return (full ? "Full120" : "Rally120") + new[] { "", "PK", "KP" }[layout] + ".exe";
+    }
+
+    static Process Running(bool full)
+    {
+        foreach (int id in Enumerable.Range(0, Layouts.Length))
+        {
+            string name = GameFile(full, id);
+            foreach (var proc in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(name)))
+            {
+                try
+                {
+                    if (string.Equals(proc.MainModule.FileName, Path.Combine(dir, name), StringComparison.OrdinalIgnoreCase))
+                        return proc;
+                }
+                catch (InvalidOperationException) { }
+                proc.Dispose();
+            }
+        }
+        return null;
+    }
+
+    void AddAssignment()
+    {
+        L("PLAYER 1", 26, 358, 165).ForeColor = gold;
+        L("PLAYER 2", 199, 358, 165).ForeColor = gold;
+        player1 = Add<ComboBox>("", 26, 381, 165, 28);
+        player2 = Add<ComboBox>("", 199, 381, 169, 28);
+        player1.AccessibleName = "Player 1 input";
+        player2.AccessibleName = "Player 2 input";
+        foreach (var box in new[] { player1, player2 })
+            box.Items.AddRange(new[] { "Auto", "Gamepad 1", "Keyboard" });
+        var hint = Add<Label>("", 26, 412, 345, 39);
+        hint.ForeColor = muted;
+        player1.SelectedIndexChanged += delegate {
+            int selected = player1.SelectedIndex;
+            player2.SelectedIndex = Partner(selected);
+            hint.Text = selected == 0 ? "Original input routing. Use for solo play or multiple gamepads."
+                                      : "Two players only. Connect one gamepad before starting the game.";
+        };
+        player2.SelectedIndexChanged += delegate { player1.SelectedIndex = Partner(player2.SelectedIndex); };
+        int saved = File.Exists(PlayerFile) ? Array.IndexOf(Layouts, File.ReadAllText(PlayerFile).Trim()) : 0;
+        player1.SelectedIndex = Math.Max(0, saved);
+    }
+
+    static int Partner(int selection)
+    {
+        return selection == 0 ? 0 : 3 - selection;
+    }
     CheckBox movies, shadows, low;
     Label status;
     Button play;
@@ -228,7 +282,7 @@ class Rally : Form
     {
         var pi =
             new ProcessStartInfo(Path.Combine(dir, name), args) { UseShellExecute = false, WorkingDirectory = dir };
-        if (name == "Rally113.exe" || name == "Full113.exe")
+        if (name != "Play.exe")
         {
             pi.EnvironmentVariables["__COMPAT_LAYER"] = "HighDpiAware";
             pi.EnvironmentVariables["RALLY_STATUS"] = Path.Combine(docs, "RallyInputStatus.txt");
@@ -283,6 +337,7 @@ class Rally : Form
             text = updated;
         }
         File.WriteAllLines(pref, new[] { screens[mon.SelectedIndex].DeviceName, windowMode.Text });
+        File.WriteAllText(PlayerFile, Layouts[player1.SelectedIndex]);
         status.Text = "Settings saved.";
     }
     [DllImport("winmm.dll")]
@@ -373,7 +428,7 @@ class Rally : Form
         if (File.Exists(file))
         {
             if (Hash(File.ReadAllBytes(file)) != Hash(bytes))
-                throw new Exception(name + " differs from the 1.1.3 build. Move it to a backup folder and relaunch.");
+                throw new Exception(name + " differs from the 1.2.0 build. Move it to a backup folder and relaunch.");
             return;
         }
         string temp = file + "." + Guid.NewGuid() + ".tmp";
@@ -385,25 +440,69 @@ class Rally : Form
         string original = Path.Combine(dir, "PMR.exe");
         if (!File.Exists(original) || !File.Exists(Path.Combine(dir, "Intrface.xpc")))
             throw new Exception("Put Rally Recharged.exe next to PMR.exe and Intrface.xpc.");
-        byte[] b = File.ReadAllBytes(original);
-        if (Hash(b) != "A017C5EC378B83474F57F496638F3A4D144ADD1F54F314E0D1E120FCAC923F4C")
-            throw new Exception("This version of PMR.exe is not supported.");
-        Encoding.ASCII.GetBytes("Rally113.dll").CopyTo(b, 0x10887a);
-        // Route the five GLU imports through the same local graphics module.
-        BitConverter.GetBytes(0x10887a).CopyTo(b, 0x108078);
-        if (Hash(b) != "586D5646B6F23DD6FD156230925581B1CD1501F2702C66E8CAA710FE3EAEC14D")
-            throw new Exception("Fullscreen build verification failed.");
-        Supply("Rally113.dll", Resource("Rally113.dll"));
-        Supply("Full113.exe", b);
-        foreach (int offset in new[] { 783338, 783383, 783400, 783733 })
-            new byte[] { 131, 196, 8, 49, 192, 144 }.CopyTo(b, offset);
-        if (Hash(b) != "63D0EAC289B4761AECD933C20868B453DDF8747758B483F4B3084D65C691DAFD")
-            throw new Exception("Windowed build verification failed.");
-        Supply("Rally113.exe", b);
+        ReadOriginal();
+        Supply("Rally120.dll", Resource("Rally120.dll"));
         Directory.CreateDirectory(docs);
         if (!File.Exists(ini))
             File.WriteAllBytes(ini, Resource("default.ini"));
     }
+    static byte[] ReadOriginal()
+    {
+        byte[] b = File.ReadAllBytes(Path.Combine(dir, "PMR.exe"));
+        if (Hash(b) != "A017C5EC378B83474F57F496638F3A4D144ADD1F54F314E0D1E120FCAC923F4C")
+            throw new Exception("This version of PMR.exe is not supported.");
+        return b;
+    }
+
+    // Only change the verified local copy. Auto keeps the game's native device logic.
+    static void AssignInputs(byte[] b, int layout)
+    {
+        if (layout == 0) return;
+        if (layout != 1 && layout != 2) throw new ArgumentOutOfRangeException("layout");
+        byte pad = (byte)(layout - 1);
+        // Skip the keyboard registration for the pad slot. The other player
+        // uses the customized Keyboard1 bindings, including interface actions.
+        if (pad == 0)
+            new byte[] { 0xeb, 0x16 }.CopyTo(b, 0x766b7);
+        else
+            new byte[] { 0xeb, 0x19 }.CopyTo(b, 0x766cf);
+        new byte[] { 0x31, 0xc0 }.CopyTo(b, 0x13c4e);
+
+        // In the two-player preset, only visit the selected pad owner for
+        // device lookup. Always request the game's first DirectInput pad.
+        // Keep the original device priority list, callback and player stride.
+        new byte[] {
+            0x33, 0xff, 0x8d, 0x5e, 0x18, 0x83, 0xff, pad, 0x75, 0x46,
+            0xff, 0xb6, 0xb0, 0x9f, 0, 0, 0x6a, 0, 0x8b, 0xcd
+        }.CopyTo(b, 0x7671b);
+        b[0x76778] = 0xa7; // Repeat the slot check for each subsequent player.
+    }
+
+    static readonly string[] Expected = {
+        "5C2E5D894E80D0AA465061A889BF01F1428E615FD0A134E67FC546AB0FFA25A3",
+        "0F3B5F11C44DF7B04D8DD3809E566679BC32B3AE51839D84499389A4B303CEC9",
+        "D7BD13A13704FD0B498D1409CB8E3B6435EFEC8E9D153242819E935DF05BF74A",
+        "00E15E73D4C9D218D8D2A4F17C3F1E4CAD0D9AB973DC5D8C70EBC6F7FE65D9B1",
+        "DEADA35F1F576DB344F881A38187FA7783AB49A4032A21669E72AD39B9624EA3",
+        "DD2B101E63FF02061E1A2A43AA929246E30602F5ED65B903BDC30F0BAFADC431"
+    };
+
+    static string PrepareSession(bool full, int layout)
+    {
+        byte[] b = ReadOriginal();
+        Encoding.ASCII.GetBytes("Rally120.dll").CopyTo(b, 0x10887a);
+        BitConverter.GetBytes(0x10887a).CopyTo(b, 0x108078);
+        AssignInputs(b, layout);
+        if (!full)
+            foreach (int offset in new[] { 783338, 783383, 783400, 783733 })
+                new byte[] { 131, 196, 8, 49, 192, 144 }.CopyTo(b, offset);
+        if (Hash(b) != Expected[layout * 2 + (full ? 0 : 1)])
+            throw new Exception("Game build verification failed.");
+        string name = GameFile(full, layout);
+        Supply(name, b);
+        return name;
+    }
+
     Rally()
     {
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
@@ -415,11 +514,9 @@ class Rally : Form
         var a = Block(text, "ButtonMap Keyboard1");
         var b = Block(text, "ButtonMap Joystick1");
         var d = Block(text, "Display Settings");
-        game = Process.GetProcessesByName("Rally113")
-                   .FirstOrDefault(g => string.Equals(g.MainModule.FileName, Path.Combine(dir, "Rally113.exe"),
-                                                      StringComparison.OrdinalIgnoreCase));
+        game = Running(false);
         opened = game != null;
-        Text = "Pac-Man World Rally  |  Rally Recharged 1.1.3-dev";
+        Text = "Pac-Man World Rally  |  Rally Recharged 1.2.0";
         BackColor = Color.FromArgb(17, 26, 43);
         ForeColor = Color.White;
         Font = new Font("Segoe UI", 9.5f);
@@ -482,16 +579,15 @@ class Rally : Form
         shadows.Checked = Read(d, "Shadows") == "1";
         low = Add<CheckBox>("Use 16-bit color", 26, 330, 340, 27);
         low.Checked = Read(d, "BitDepth") == "16";
-        L("CONTROLLER", 26, 383, 335).ForeColor = gold;
-        Add<Button>("Calibrate Controller", 26, 416, 165, 38).Click += delegate
+        AddAssignment();
+        Add<Button>("Calibrate Controller", 26, 458, 165, 38).Click += delegate
         {
             Guard(() => Calibrate(true));
         };
-        Add<Button>("Apply Profile", 199, 416, 169, 38).Click += delegate
+        Add<Button>("Apply Profile", 199, 458, 169, 38).Click += delegate
         {
             Guard(() => Calibrate(false));
         };
-        Add<Label>("Menu prompts change automatically with your last input.", 26, 467, 344, 45).ForeColor = muted;
         Add<Button>("Open Original Launcher", 26, 513, 342, 36).Click += delegate
         {
             Guard(() =>
@@ -649,7 +745,7 @@ class Rally : Form
         var target = screen.Bounds;
         var work = screen.WorkingArea;
         bool full = windowMode.SelectedIndex == 0, windowed = windowMode.SelectedIndex == 1;
-        if (Process.GetProcessesByName("Full113").Length > 0 ||
+        if (Running(true) != null || (!opened && Running(false) != null) ||
             Process.GetProcessesByName("PMR").Any(proc => String.Equals(proc.MainModule.FileName,
                                                                         Path.Combine(dir, "PMR.exe"),
                                                                         StringComparison.OrdinalIgnoreCase)))
@@ -663,10 +759,11 @@ class Rally : Form
         device = screen.DeviceName;
         if (!opened)
         {
+            string session = PrepareSession(full && screen.Primary, player1.SelectedIndex);
             if (full && screen.Primary)
             {
                 Save();
-                Start("Full113.exe", "");
+                Start(session, "");
                 Close();
                 return;
             }
@@ -690,7 +787,7 @@ class Rally : Form
                     target = new Rectangle(Num(current, 76), Num(current, 80), w, height);
                 }
                 Save();
-                game = Start("Rally113.exe", "");
+                game = Start(session, "");
             }
             catch
             {

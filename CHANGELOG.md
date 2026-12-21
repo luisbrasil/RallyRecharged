@@ -1,6 +1,11 @@
 # Changelog
 
-## 1.1.3-dev — Unreleased
+## 1.2.0 — Testing
+- Assign one keyboard and one gamepad to separate local players in either order.
+- Remember the selection independently of display and control settings.
+- Keep the original input routing available through Auto.
+
+## 1.1.3-dev
 - First standalone source tree under the Rally Recharged name.
 - Use the yellow pixel R with a checkered stem for the launcher and repository.
 - Generate the icon and prompt graphics from source.

@@ -5,9 +5,10 @@
 An unofficial Windows mod for the English PC release of **Pac-Man World Rally**.
 Configure a modern display, calibrate a gamepad and switch menu prompts while playing.
 
-**1.1.3-dev** is the first source distribution. It is based on the private 1.1.2 build.
-It has a new app icon, generated button artwork and a revised font detector.
-It still needs full in-game testing before release.
+**1.2.0 testing build** adds separate gamepad and keyboard assignments for local two-player races.
+Choose **Gamepad 1** for Player 1 and **Keyboard** for Player 2, or swap them.
+Choose **Auto** for solo play or the game's original device routing.
+Physical split-screen testing is still in progress.
 
 ## Build and play
 
@@ -33,7 +34,7 @@ unlock rules or save data. See the [research notes](docs/Progression.md) and [ro
 ## How it works
 
 The [C# launcher](src/launcher/Launcher.cs) checks the exact game executable, then creates
-two local variants for display modes and extracts the [32-bit graphics module](src/graphics/Rally.cpp).
+a local variant for the chosen input and display modes and extracts the [32-bit graphics module](src/graphics/Rally.cpp).
 The module forwards OpenGL and GLU calls, recognizes compatible font textures and responds
 to input changes. [Python](tools/assets.py) generates the artwork at build time.
 
