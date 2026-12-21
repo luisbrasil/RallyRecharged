@@ -1,4 +1,4 @@
-RALLY RECHARGED 1.2.0  |  Pac-Man World Rally for Windows
+RALLY RECHARGED 1.2.1  |  Pac-Man World Rally for Windows
 Unofficial community mod - English edition - Preview build
 
 Development snapshot. Back up your profile and game directory before testing.
@@ -6,7 +6,7 @@ Development snapshot. Back up your profile and game directory before testing.
 QUICK START
 1. Close the game. Extract Rally Recharged.exe next to PMR.exe and Intrface.xpc.
    Use a writable folder. Keep a copy of your previous launcher if upgrading.
-2. Run Rally Recharged.exe. It extracts Rally120.dll. Play builds the selected
+2. Run Rally Recharged.exe. It extracts Rally121.dll. Play builds the selected
    local game variant from your PMR.exe. Keep the files together.
    Your original executable and XPC archives remain untouched.
 3. Choose the monitor, resolution and window mode. Save stores your choices.
@@ -82,8 +82,8 @@ Previous fixed A/B font patches can stay installed. This release does not
 modify or restore XPC files. Keep any older Rally Backup folder. To undo
 an older patch, use its corresponding restore tool or original files.
 To play without live prompts, close the mod and use Play.exe. You may then
-remove Rally Recharged.exe, Rally120.dll, Full120.exe and Rally120.exe,
-plus any Full120PK.exe, Full120KP.exe, Rally120PK.exe and Rally120KP.exe.
+remove Rally Recharged.exe, Rally121.dll, Full121.exe and Rally121.exe,
+plus any Full121PK.exe, Full121KP.exe, Rally121PK.exe and Rally121KP.exe.
 Delete RallyPlayers.txt to reset the saved player assignment.
 Settings.ini in Documents\Pac-Man World Rally is shared with the original.
 Settings.ini.launcher.bak stores the settings before the last launcher change.

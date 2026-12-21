@@ -9,8 +9,8 @@ using System.Windows.Forms;
 using System.Runtime.InteropServices;
 [assembly:System.Reflection.AssemblyTitle("Rally Recharged")]
 [assembly:System.Reflection.AssemblyProduct("Rally Recharged • Community Mod")]
-[assembly:System.Reflection.AssemblyVersion("1.2.0.0")]
-[assembly:System.Reflection.AssemblyFileVersion("1.2.0.0")]
+[assembly:System.Reflection.AssemblyVersion("1.2.1.0")]
+[assembly:System.Reflection.AssemblyFileVersion("1.2.1.0")]
 class Rally : Form
 {
     [DllImport("user32.dll")]
@@ -46,7 +46,7 @@ class Rally : Form
 
     static string GameFile(bool full, int layout)
     {
-        return (full ? "Full120" : "Rally120") + new[] { "", "PK", "KP" }[layout] + ".exe";
+        return (full ? "Full121" : "Rally121") + new[] { "", "PK", "KP" }[layout] + ".exe";
     }
 
     static Process Running(bool full)
@@ -428,7 +428,7 @@ class Rally : Form
         if (File.Exists(file))
         {
             if (Hash(File.ReadAllBytes(file)) != Hash(bytes))
-                throw new Exception(name + " differs from the 1.2.0 build. Move it to a backup folder and relaunch.");
+                throw new Exception(name + " differs from the 1.2.1 build. Move it to a backup folder and relaunch.");
             return;
         }
         string temp = file + "." + Guid.NewGuid() + ".tmp";
@@ -441,7 +441,7 @@ class Rally : Form
         if (!File.Exists(original) || !File.Exists(Path.Combine(dir, "Intrface.xpc")))
             throw new Exception("Put Rally Recharged.exe next to PMR.exe and Intrface.xpc.");
         ReadOriginal();
-        Supply("Rally120.dll", Resource("Rally120.dll"));
+        Supply("Rally121.dll", Resource("Rally121.dll"));
         Directory.CreateDirectory(docs);
         if (!File.Exists(ini))
             File.WriteAllBytes(ini, Resource("default.ini"));
@@ -466,7 +466,10 @@ class Rally : Form
             new byte[] { 0xeb, 0x16 }.CopyTo(b, 0x766b7);
         else
             new byte[] { 0xeb, 0x19 }.CopyTo(b, 0x766cf);
-        new byte[] { 0x31, 0xc0 }.CopyTo(b, 0x13c4e);
+        // The native map index is (slot << 7) + slot, scaled by eight.
+        // Clear the final sum, keeping the destination player in EBX intact.
+        // Clearing only the first term points P2 eight bytes into the map.
+        new byte[] { 0x31, 0xc0 }.CopyTo(b, 0x13c53);
 
         // In the two-player preset, only visit the selected pad owner for
         // device lookup. Always request the game's first DirectInput pad.
@@ -479,18 +482,18 @@ class Rally : Form
     }
 
     static readonly string[] Expected = {
-        "5C2E5D894E80D0AA465061A889BF01F1428E615FD0A134E67FC546AB0FFA25A3",
-        "0F3B5F11C44DF7B04D8DD3809E566679BC32B3AE51839D84499389A4B303CEC9",
-        "D7BD13A13704FD0B498D1409CB8E3B6435EFEC8E9D153242819E935DF05BF74A",
-        "00E15E73D4C9D218D8D2A4F17C3F1E4CAD0D9AB973DC5D8C70EBC6F7FE65D9B1",
-        "DEADA35F1F576DB344F881A38187FA7783AB49A4032A21669E72AD39B9624EA3",
-        "DD2B101E63FF02061E1A2A43AA929246E30602F5ED65B903BDC30F0BAFADC431"
+        "C98F45EB1D690379C65D878A003A5C8DDF81797D0B0812694335C063D6F198F9",
+        "BC38296D029413003EA8948B9D410A455C6F6A52549F216EE46D8C7E9CA1AFAE",
+        "DA4DBA0167EC874BA8B4CBDC34EB80F8FEC98A6C16ED7B8F7CF5A9D5A2459A7E",
+        "D246FA1E9D0D1DCE287279FF85AB185FD2B25369E74FB614116784C96A1E523C",
+        "E8C492366CA73ACCCC984FF0AC1B3A4F37BBC2097D3C24FAEADE04BA1CD000EC",
+        "5AD9AB83E8E2C5A19F66D8716A0C99BE12667C4A89A3D6D36D5FF6C3135134BD"
     };
 
     static string PrepareSession(bool full, int layout)
     {
         byte[] b = ReadOriginal();
-        Encoding.ASCII.GetBytes("Rally120.dll").CopyTo(b, 0x10887a);
+        Encoding.ASCII.GetBytes("Rally121.dll").CopyTo(b, 0x10887a);
         BitConverter.GetBytes(0x10887a).CopyTo(b, 0x108078);
         AssignInputs(b, layout);
         if (!full)
@@ -516,7 +519,7 @@ class Rally : Form
         var d = Block(text, "Display Settings");
         game = Running(false);
         opened = game != null;
-        Text = "Pac-Man World Rally  |  Rally Recharged 1.2.0";
+        Text = "Pac-Man World Rally  |  Rally Recharged 1.2.1";
         BackColor = Color.FromArgb(17, 26, 43);
         ForeColor = Color.White;
         Font = new Font("Segoe UI", 9.5f);

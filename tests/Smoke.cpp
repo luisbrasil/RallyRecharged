@@ -30,9 +30,9 @@ int main()
             visible += pair[i] != 0;
         assert(visible > 250);
     }
-    auto lib = LoadLibraryW(L"Rally120.dll");
+    auto lib = LoadLibraryW(L"Rally121.dll");
     assert(lib);
-    std::ifstream defs("../src/graphics/Rally120.def");
+    std::ifstream defs("../src/graphics/Rally121.def");
     std::string line;
     int n = 0;
     while (std::getline(defs, line))

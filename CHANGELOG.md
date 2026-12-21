@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1 - Testing
+- Correct the eight-byte keyboard map offset for Player 2 in mixed input mode.
+- Test the full index calculation for both keyboard owners.
+
 ## 1.2.0 — Testing
 - Assign one keyboard and one gamepad to separate local players in either order.
 - Remember the selection independently of display and control settings.

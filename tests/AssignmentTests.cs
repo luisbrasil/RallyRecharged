@@ -14,6 +14,15 @@ class AssignmentTests
         if (!passed) throw new Exception("Player routing test failed.");
     }
 
+    // Model the native two-term index calculation with synthetic map data.
+    static int MapOffset(byte[] image, int slot)
+    {
+        int index = BitConverter.ToUInt16(image, 0x13c4e) == 0xc031 ? 0 : slot;
+        index <<= 7;
+        index = BitConverter.ToUInt16(image, 0x13c53) == 0xc031 ? 0 : index + slot;
+        return index * 8;
+    }
+
     static void Main()
     {
         var names = new System.Collections.Generic.HashSet<string>();
@@ -30,6 +39,7 @@ class AssignmentTests
             if (layout == 0)
             {
                 Require(image.All(x => x == 0));
+                Require(MapOffset(image, 1) == 0x408);
                 continue;
             }
             int pad = layout - 1;
@@ -37,7 +47,8 @@ class AssignmentTests
             Require(image[skip] == 0xeb);
             Require(skip + 2 + image[skip+1] == (pad == 0 ? 0x766cf : 0x766ea));
             Require(image[pad == 0 ? 0x766cf : 0x766b7] == 0);
-            Require(image[0x13c4e] == 0x31 && image[0x13c4f] == 0xc0);
+            Require(MapOffset(image, 1 - pad) == 0);
+            Require(BitConverter.ToUInt16(image, 0x13c53) == 0xc031);
             Require(image[0x76722] == pad && image[0x76723] == 0x75);
             Require(0x76725 + image[0x76724] == 0x7676b);
             Require(0x76779 + (sbyte)image[0x76778] == 0x76720);
