@@ -5,7 +5,7 @@
 An unofficial Windows mod for the English PC release of **Pac-Man World Rally**.
 Configure a modern display, calibrate a gamepad and switch menu prompts while playing.
 
-**Version 0.1.0** lets each local player select a controller by name.
+**Version 0.2.0 (in testing)** lets each local player select a controller by name.
 Click **Identify** on a player row and press a button on the desired controller.
 You can also assign the keyboard to either player. Select **Auto** for solo play.
 Two physical controllers still need in-game validation.
@@ -43,8 +43,10 @@ Check [security notes](SECURITY.md) before running the launcher.
   The mod updates game textures directly. Recognition depends on the font and controller driver.
 - Local input status report and a backup of the previous settings file.
 
-Shared multiplayer progression is under investigation. This build does not change trophies,
-unlock rules or save data. See the [research notes](docs/Progression.md) and [roadmap](ROADMAP.md).
+In the 0.2.0 development build, local Circuit results with 2-4 players use the highest-ranked
+human driver for the active profile. Use **Auto** for three or four players. The game still checks cup completion and awards
+medals and unlocks. Back up your profile before testing. Persistence after a restart
+still needs in-game confirmation. See [Circuit testing](docs/Progression.md).
 
 ## How it works
 
