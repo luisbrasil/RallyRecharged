@@ -16,17 +16,18 @@ partial class Rally
         public string Name;
     }
 
-    [DllImport("Rally020.dll", ExactSpelling = true)]
+    [DllImport("Rally021.dll", ExactSpelling = true)]
     static extern int ListPads([Out] Pad[] pads);
-    [DllImport("Rally020.dll", ExactSpelling = true)]
+    [DllImport("Rally021.dll", ExactSpelling = true)]
     static extern int StartIdentify(IntPtr owner, [In] Guid[] ids, int count);
-    [DllImport("Rally020.dll", ExactSpelling = true)]
+    [DllImport("Rally021.dll", ExactSpelling = true)]
     static extern int IdentifyPress();
-    [DllImport("Rally020.dll", ExactSpelling = true)]
+    [DllImport("Rally021.dll", ExactSpelling = true)]
     static extern void StopIdentify();
 
     const string Auto = "Auto", KeysId = "Keyboard", First = "First";
-    readonly string[] selected = { Auto, Auto };
+    readonly string[] selected = { Auto, Auto, Auto, Auto };
+    readonly ComboBox[] boxes = new ComboBox[4];
     readonly Dictionary<string, string> labels = new Dictionary<string, string>();
     Pad[] pads = new Pad[0];
     bool refreshing, identifying;
@@ -56,37 +57,51 @@ partial class Rally
         return devices.Take(count).ToArray();
     }
 
-    internal static int Resolve(string one, string two, Pad[] devices)
+    // Decimal digits in player order: 1-4 are DirectInput ordinals, 5 is the
+    // keyboard and trailing zeroes are unused. A zero layout keeps native routing.
+    internal static int Resolve(string[] players, Pad[] devices)
     {
-        if (one == Auto && two == Auto)
-            return 0;
-        if (one == two)
-            throw new Exception("Choose a separate device for each player.");
-        Func<string, int> slot = id => id == KeysId ? 4 : Array.FindIndex(devices, d => d.Id.ToString() == id);
-        int a = slot(one), b = slot(two);
-        if (a < 0 || b < 0)
-            throw new Exception("A selected controller is offline. Reconnect it or select another device.");
-        return 1 + 5 * a + b;
+        if (players.Length != 4 || devices.Length > 4)
+            throw new ArgumentException("Expected four player slots and at most four controllers.");
+        int last = Array.FindLastIndex(players, id => id != Auto);
+        if (last < 0) return 0;
+        var used = new HashSet<int>();
+        int[] slots = new int[4];
+        for (int i = 0; i < players.Length; i++)
+        {
+            if (players[i] == Auto) continue;
+            int slot = players[i] == KeysId ? 5 : 1 + Array.FindIndex(devices, d => d.Id.ToString() == players[i]);
+            if (slot == 0)
+                throw new Exception("P" + (i + 1) + " is offline. Reconnect the controller or select Auto.");
+            if (!used.Add(slot))
+                throw new Exception("Choose a separate device for each player.");
+            slots[i] = slot;
+        }
+        var free = new Queue<int>(Enumerable.Range(1, devices.Length).Where(slot => !used.Contains(slot)));
+        for (int i = 0; i < slots.Length; i++)
+        {
+            if (slots[i] != 0) continue;
+            if (free.Count > 0) slots[i] = free.Dequeue();
+            else if (i <= Math.Max(1, last))
+            {
+                if (!used.Add(5))
+                    throw new Exception("Connect another controller or set the later player slots to Auto.");
+                slots[i] = 5;
+            }
+        }
+        return slots.Aggregate(0, (layout, slot) => layout * 10 + slot);
     }
 
-    internal static void Pick(string[] pair, int player, string id, string firstPad)
+    internal static void Pick(string[] players, int player, string id)
     {
-        int other = 1 - player;
-        string previous = pair[player];
-        if (id == Auto)
-        {
-            pair[0] = pair[1] = Auto;
-            return;
-        }
-        pair[player] = id;
-        if (pair[other] == id || pair[other] == Auto)
-            pair[other] =
-                previous != Auto && previous != id && previous != First ? previous : (id == KeysId ? firstPad : KeysId);
+        int other = id == Auto ? -1 : Array.IndexOf(players, id);
+        if (other >= 0) players[other] = players[player];
+        players[player] = id;
     }
 
     void Choose(int player, string id)
     {
-        Pick(selected, player, id, pads.Length == 0 ? First : pads[0].Id.ToString());
+        Pick(selected, player, id);
         Populate(pads);
     }
 
@@ -106,7 +121,7 @@ partial class Rally
             labels[id] = name;
             options.Add(new Choice { Id = id, Text = label });
         }
-        for (int i = 0; i < 2; i++)
+        for (int i = 0; i < selected.Length; i++)
         {
             if (selected[i] == First && pads.Length > 0)
                 selected[i] = pads[0].Id.ToString();
@@ -118,7 +133,6 @@ partial class Rally
         refreshing = true;
         try
         {
-            var boxes = new[] { player1, player2 };
             for (int i = 0; i < boxes.Length; i++)
             {
                 var box = boxes[i];
@@ -160,51 +174,65 @@ partial class Rally
 
     int LaunchLayout()
     {
-        if (selected[0] == Auto)
+        if (selected.All(id => id == Auto))
             return 0;
         Populate(Scan());
-        return Resolve(selected[0], selected[1], pads);
+        return Resolve(selected, pads);
     }
 
-    void StorePair()
+    // Preserve the four legacy lines for launchers that only understand P1/P2.
+    internal static string[] StoredPlayers(string[] players, Dictionary<string, string> names)
     {
-        File.WriteAllLines(PlayerFile,
-                           selected.Concat(selected.Select(
-                               id => labels.ContainsKey(id) ? labels[id].Replace("\r", " ").Replace("\n", " ") : "")));
+        var lines = new string[8];
+        for (int i = 0; i < players.Length; i++)
+        {
+            int index = (i / 2) * 4 + i % 2;
+            lines[index] = players[i];
+            string label;
+            lines[index + 2] = names.TryGetValue(players[i], out label)
+                ? label.Replace("\r", " ").Replace("\n", " ") : "";
+        }
+        return lines;
+    }
+
+    internal static void RestorePlayers(string[] saved, string[] players, Dictionary<string, string> names)
+    {
+        if (saved.Length == 1 && (saved[0] == "PadKeyboard" || saved[0] == "KeyboardPad"))
+        {
+            int pad = saved[0] == "PadKeyboard" ? 0 : 1;
+            players[pad] = First;
+            players[1 - pad] = KeysId;
+            return;
+        }
+        for (int i = 0; i < players.Length; i++)
+        {
+            int index = (i / 2) * 4 + i % 2;
+            if (index >= saved.Length) break;
+            string id = saved[index];
+            Guid guid;
+            if (Guid.TryParseExact(id, "D", out guid)) id = guid.ToString();
+            else if (id != KeysId && id != First) continue;
+            if (players.Contains(id)) continue;
+            players[i] = id;
+            if (index + 2 < saved.Length && saved[index + 2].Length > 0)
+                names[id] = saved[index + 2];
+        }
     }
 
     void AddAssignment()
     {
         if (File.Exists(PlayerFile))
+            RestorePlayers(File.ReadAllLines(PlayerFile), selected, labels);
+        L("PLAYER ASSIGNMENT", 26, 284, 235).ForeColor = gold;
+        Add<Button>("Auto All", 280, 280, 88, 27).Click += delegate
         {
-            var saved = File.ReadAllLines(PlayerFile);
-            if (saved.Length == 1 && (saved[0] == "PadKeyboard" || saved[0] == "KeyboardPad"))
-            {
-                int pad = saved[0] == "PadKeyboard" ? 0 : 1;
-                selected[pad] = First;
-                selected[1 - pad] = KeysId;
-            }
-            else if (saved.Length >= 2 && saved[0] != saved[1] &&
-                     saved.Take(2).All(id =>
-                                       {
-                                           Guid guid;
-                                           return id == KeysId || id == First || Guid.TryParseExact(id, "D", out guid);
-                                       }))
-            {
-                Array.Copy(saved, selected, 2);
-                if (saved.Length >= 4)
-                    for (int i = 0; i < 2; i++)
-                        if (saved[i + 2].Length > 0)
-                            labels[selected[i]] = saved[i + 2];
-            }
-        }
-        L("PLAYER ASSIGNMENT", 26, 358, 342).ForeColor = gold;
-        player1 = Add<ComboBox>("", 58, 383, 226, 28);
-        player2 = Add<ComboBox>("", 58, 419, 226, 28);
-        for (int i = 0; i < 2; i++)
+            for (int i = 0; i < selected.Length; i++) selected[i] = Auto;
+            RefreshPads();
+        };
+        for (int i = 0; i < boxes.Length; i++)
         {
             int player = i;
-            var box = i == 0 ? player1 : player2;
+            var box = boxes[i] = Add<ComboBox>("", 58, 314 + i * 35, 226, 28);
             L("P" + (i + 1), 26, box.Top + 3, 31);
             box.AccessibleName = "Player " + (i + 1) + " input";
             box.SelectionChangeCommitted += delegate
@@ -223,7 +251,7 @@ partial class Rally
         changes = new Timer { Interval = 700 };
         changes.Tick += delegate
         {
-            if (identifying || player1.DroppedDown || player2.DroppedDown)
+            if (identifying || boxes.Any(box => box.DroppedDown))
                 return;
             changes.Stop();
             if (!opened && game == null)
@@ -308,7 +336,7 @@ partial class Rally
         if (picked != null)
         {
             Choose(player, picked);
-            status.Text = "P" + (player + 1) + ": " + (player == 0 ? player1.Text : player2.Text);
+            status.Text = "P" + (player + 1) + ": " + boxes[player].Text;
         }
     }
 }
