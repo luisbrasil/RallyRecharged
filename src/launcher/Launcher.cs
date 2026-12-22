@@ -9,8 +9,8 @@ using System.Windows.Forms;
 using System.Runtime.InteropServices;
 [assembly:System.Reflection.AssemblyTitle("Rally Recharged")]
 [assembly:System.Reflection.AssemblyProduct("Rally Recharged • Community Mod")]
-[assembly:System.Reflection.AssemblyVersion("0.2.0.0")]
-[assembly:System.Reflection.AssemblyFileVersion("0.2.0.0")]
+[assembly:System.Reflection.AssemblyVersion("0.2.1.0")]
+[assembly:System.Reflection.AssemblyFileVersion("0.2.1.0")]
 partial class Rally : Form
 {
     [DllImport("user32.dll")]
@@ -40,22 +40,22 @@ partial class Rally : Form
                        "Weapon|Guardian|Power Pellet|Pause|Interface Accept|Interface Back").Split('|');
     string[] kb = "W S D A E Z C - Q R ESCAPE RETURN ESCAPE".Split(' '), joy = "1 0 - - 5 - - 4 2 3 9 1 0".Split(' ');
     ComboBox[] k = new ComboBox[13], j = new ComboBox[13];
-    ComboBox mon, res, windowMode, player1, player2;
+    ComboBox mon, res, windowMode;
     static string GameFile(bool full, int layout)
     {
-        return (full ? "Full020" : "Rally020") + (layout == 0 ? "" : "_" + layout.ToString("D2")) + ".exe";
+        return (full ? "Full021" : "Rally021") + (layout == 0 ? "" : "_" + layout.ToString("D4")) + ".exe";
     }
 
     static Process Running(bool full)
     {
-        var names = Enumerable.Range(0,26).Select(i => GameFile(full,i)).ToArray();
+        var names = new Regex(full ? @"^Full021(_[0-5]{4})?\.exe$" : @"^Rally021(_[0-5]{4})?\.exe$", RegexOptions.IgnoreCase);
         Process match = null;
         foreach (var proc in Process.GetProcesses())
         {
             try
             {
                 string name = proc.ProcessName + ".exe";
-                if (match == null && names.Contains(name, StringComparer.OrdinalIgnoreCase) &&
+                if (match == null && names.IsMatch(name) &&
                     string.Equals(proc.MainModule.FileName, Path.Combine(dir, name), StringComparison.OrdinalIgnoreCase))
                     match = proc;
             }
@@ -308,7 +308,7 @@ partial class Rally : Form
             text = updated;
         }
         File.WriteAllLines(pref, new[] { screens[mon.SelectedIndex].DeviceName, windowMode.Text });
-        StorePair();
+        File.WriteAllLines(PlayerFile, StoredPlayers(selected, labels));
         status.Text = "Settings saved.";
     }
     [DllImport("winmm.dll")]
@@ -399,7 +399,7 @@ partial class Rally : Form
         if (File.Exists(file))
         {
             if (Hash(File.ReadAllBytes(file)) != Hash(bytes))
-                throw new Exception(name + " differs from the 0.2.0 build. Move it to a backup folder and relaunch.");
+                throw new Exception(name + " differs from the 0.2.1 build. Move it to a backup folder and relaunch.");
             return;
         }
         string temp = file + "." + Guid.NewGuid() + ".tmp";
@@ -412,7 +412,7 @@ partial class Rally : Form
         if (!File.Exists(original) || !File.Exists(Path.Combine(dir, "Intrface.xpc")))
             throw new Exception("Put Rally Recharged.exe next to PMR.exe and Intrface.xpc.");
         ReadOriginal();
-        Supply("Rally020.dll", Resource("Rally020.dll"));
+        Supply("Rally021.dll", Resource("Rally021.dll"));
         Directory.CreateDirectory(docs);
         if (!File.Exists(ini))
             File.WriteAllBytes(ini, Resource("default.ini"));
@@ -429,25 +429,40 @@ partial class Rally : Form
     static void AssignInputs(byte[] b, int layout)
     {
         if (layout == 0) return;
-        int a = (layout - 1) / 5, c = (layout - 1) % 5;
-        if (layout < 1 || layout > 25 || a == c) throw new ArgumentOutOfRangeException("layout");
+        int keyboard = -1, count = 0, used = 0;
+        var ordinals = new byte[4];
+        for (int divisor = 1000, i = 0; divisor > 0; divisor /= 10, i++)
+        {
+            int digit = layout / divisor;
+            layout %= divisor;
+            if (digit == 0) continue;
+            if (digit < 1 || digit > 5 || count != i || (used & (1 << digit)) != 0)
+                throw new ArgumentOutOfRangeException("layout");
+            used |= 1 << digit;
+            if (digit == 5) keyboard = i;
+            ordinals[count++] = digit == 5 ? (byte)255 : (byte)(digit - 1);
+        }
+        if (count < 2) throw new ArgumentOutOfRangeException("layout");
 
-        // Slot 4 is the keyboard. Keep exactly one keyboard registration or skip both.
-        if (a == 4)
-            new byte[] { 0xeb, 0x19 }.CopyTo(b, 0x766cf);
-        else
-            new byte[] { 0xeb, (byte)(c == 4 ? 0x16 : 0x31) }.CopyTo(b, 0x766b7);
-        // Clear the final map index, preserving the owner (including P2).
-        new byte[] { 0x31, 0xc0 }.CopyTo(b, 0x13c53);
+        // Use the second native keyboard registration for any one owner.
+        // Its per-player object and callback must agree on the same slot.
+        b[0x766b7] = 0xeb;
+        b[0x766b8] = keyboard < 0 ? (byte)0x31 : (byte)0x16;
+        if (keyboard >= 0)
+        {
+            BitConverter.GetBytes(0x18 + keyboard * 0x2568).CopyTo(b, 0x766d2);
+            b[0x766e4] = (byte)keyboard;
+            b[0x13c4b] = 3; // Permit keyboard mapping through P4.
+            new byte[] { 0x31, 0xc0 }.CopyTo(b, 0x13c53); // Keyboard1 bindings for every owner.
+        }
 
-        // Select raw DirectInput slots instead of applying the game's device
-        // type priority. Keep the native registration, maps and polling loop.
+        // EDI is the player index. Shift the packed ordinals by 8 * EDI,
+        // then sign-extend the low byte so 255 skips pad registration.
         new byte[] {
-            0x33, 0xff, 0x8d, 0x5e, 0x18, 0x83, 0xff, 2, 0x73, 0x54,
-            0xb8, 0, 0, 0, 0, 0x85, 0xff, 0x74, 6, 0xb8, 0, 0, 0, 0, 0x90
+            0x33, 0xff, 0x8d, 0x5e, 0x18, 0x83, 0xff, (byte)count, 0x73, 0x54,
+            0x8b, 0xcf, 0xb8, 0, 0, 0, 0, 0xc1, 0xe1, 3, 0xd3, 0xe8, 0x0f, 0xbe, 0xc0
         }.CopyTo(b, 0x7671b);
-        BitConverter.GetBytes(a == 4 ? -1 : a).CopyTo(b, 0x76726);
-        BitConverter.GetBytes(c == 4 ? -1 : c).CopyTo(b, 0x7672f);
+        ordinals.CopyTo(b, 0x76728);
         // Skip unavailable devices rather than passing null to registration.
         new byte[] { 0x84, 0xd2, 0x74, 0x18, 0x8b, 0xcb, 0x90, 0x90 }.CopyTo(b, 0x7674f);
         b[0x76778] = 0xa7;
@@ -456,12 +471,12 @@ partial class Rally : Form
     static string PrepareSession(bool full, int layout)
     {
         byte[] b = ReadOriginal();
-        Encoding.ASCII.GetBytes("Rally020.dll").CopyTo(b, 0x10887a);
+        Encoding.ASCII.GetBytes("Rally021.dll").CopyTo(b, 0x10887a);
         BitConverter.GetBytes(0x10887a).CopyTo(b, 0x108078);
         if (!full)
             foreach (int offset in new[] { 783338, 783383, 783400, 783733 })
                 new byte[] { 131, 196, 8, 49, 192, 144 }.CopyTo(b, offset);
-        if (Hash(b) != (full ? "FF8BF5402FE850269B546240D46EC1957F3FB1F75AE623FB0F617B4857CF30A0" : "E8922380B2399F245623C99215243EAE69B8D7F4681BF0C73DB40C46215D70AC"))
+        if (Hash(b) != (full ? "6E5FF9AE4E79D4829B73BC6E9BCF8BD2893DD6CE76AA1E14AA0B8DABE9E79896" : "3BF06211444E1DADF17F23901B99F1B8F653208F81C7E1B4471A1F6CA99A5836"))
             throw new Exception("Game build verification failed.");
         byte[] circuit = Resource("Circuit.bin");
         if (circuit.Length != 0x1A227 - 0x1A15E)
@@ -486,7 +501,7 @@ partial class Rally : Form
         var d = Block(text, "Display Settings");
         game = Running(false);
         opened = game != null;
-        Text = "Pac-Man World Rally  |  Rally Recharged 0.2.0";
+        Text = "Pac-Man World Rally  |  Rally Recharged 0.2.1";
         BackColor = Color.FromArgb(17, 26, 43);
         ForeColor = Color.White;
         Font = new Font("Segoe UI", 9.5f);
@@ -499,15 +514,15 @@ partial class Rally : Form
         title.Font = new Font("Segoe UI", 19, FontStyle.Bold);
         title.ForeColor = gold;
         L("VIDEO", 26, 70, 200).ForeColor = gold;
-        L("Monitor", 26, 101, 330);
-        mon = Add<ComboBox>("", 26, 125, 342, 28);
-        L("Resolution", 26, 166, 300);
-        res = Add<ComboBox>("", 26, 190, 342, 28);
+        L("Monitor", 26, 103, 115);
+        mon = Add<ComboBox>("", 150, 100, 218, 28);
+        L("Resolution", 26, 141, 115);
+        res = Add<ComboBox>("", 150, 138, 218, 28);
         int start = 0;
         var settings = File.Exists(pref) ? File.ReadAllLines(pref) : new string[0];
         string saved = settings.FirstOrDefault() ?? "";
-        L("Window Mode", 26, 232, 119);
-        windowMode = Add<ComboBox>("", 150, 228, 218, 28);
+        L("Window Mode", 26, 179, 119);
+        windowMode = Add<ComboBox>("", 150, 176, 218, 28);
         windowMode.Items.AddRange(new[] { "Fullscreen", "Windowed", "Borderless Window" });
         int id = settings.Length > 1 ? windowMode.Items.IndexOf(settings[1]) : -1;
         windowMode.SelectedIndex = id < 0 ? 2 : id;
@@ -543,11 +558,11 @@ partial class Rally : Form
         {
             RestoreMode();
         };
-        movies = Add<CheckBox>("Play movies", 26, 264, 340, 27);
+        movies = Add<CheckBox>("Play movies", 26, 213, 150, 27);
         movies.Checked = Read(d, "Movies") == "1";
-        shadows = Add<CheckBox>("Show shadows", 26, 297, 340, 27);
+        shadows = Add<CheckBox>("Show shadows", 190, 213, 178, 27);
         shadows.Checked = Read(d, "Shadows") == "1";
-        low = Add<CheckBox>("Use 16-bit color", 26, 330, 340, 27);
+        low = Add<CheckBox>("Use 16-bit color", 26, 245, 238, 27);
         low.Checked = Read(d, "BitDepth") == "16";
         AddAssignment();
         Add<Button>("Calibrate Controller", 26, 458, 165, 38).Click += delegate
