@@ -1,15 +1,35 @@
 # Changelog
 
-## 0.2.1 - In testing
+## Unreleased
 
-- Assign controllers by name or Identify for P1 through P4.
-- Allow one keyboard owner in any slot and preserve existing P1/P2 preferences.
-- Fill unassigned rows automatically and restore native routing with Auto All.
+## [0.2.0](https://github.com/luisbrasil/RallyRecharged/compare/v0.1.0...v0.2.0) - Multiplayer preview
 
-## 0.2.0 - In testing
+### Added
 
-- Use the best human finish in a local Circuit with 2-4 players for the active profile.
-- Retain the game rules for medal upgrades, record comparisons and cup unlocks.
+- Assign controllers by name or use **Identify** for P1 through P4.
+  Any one player can use the keyboard. Selecting a device already in use
+  swaps the two assignments.
+- Local Circuit races with two to four players can now count toward the
+  active profile. The highest-ranked human supplies the result. A CPU win
+  still prevents gold. The game keeps its usual medal, record and unlock rules.
+
+### Changed
+
+- **Auto** now fills individual slots from available devices. Choose
+  **Auto All** to restore the original device routing for everyone.
+- Existing P1 and P2 assignments carry over. P3 and P4 start on Auto.
+
+### Upgrading and testing
+
+Back up the game folder and profile, close the game and replace only
+`Rally Recharged.exe`. The public build uses its own generated files.
+Earlier internal builds labeled 0.2.0 and 0.2.1 are included in this preview.
+
+Install [DeMoPEx](https://gamebanana.com/mods/587432) separately for split-screen.
+Progress applies to new local results only. Network games are excluded.
+A two-player P1 gold persisted after restart in testing. Larger groups,
+other winners and physical controller combinations still need
+[manual testing](docs/MultiplayerTesting.md).
 
 ## 0.1.0 - First public preview
 
