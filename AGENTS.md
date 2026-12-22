@@ -86,3 +86,11 @@ diff before committing. Apply this convention to new commits only.
   version. Keep generated filenames distinct from earlier test builds.
   Build from the reviewed tree, run tests, inspect and scan the archive,
   publish its SHA-256 and verify the public download against it.
+
+## 6. Write release notes for players and keep a detailed changelog
+
+Follow the [release writing guide](docs/ReleaseWriting.md) for every public
+preview and stable release. Lead with the Windows download and player
+highlights. Keep the dated, categorized change list in CHANGELOG.md and
+link to the tagged entry from GitHub. Separate confirmed behavior from
+pending hardware tests. Use the templates in the guide before publishing.
