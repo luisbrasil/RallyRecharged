@@ -1,4 +1,4 @@
-RALLY RECHARGED 0.2.1  |  Pac-Man World Rally for Windows
+RALLY RECHARGED 0.2.0  |  Pac-Man World Rally for Windows
 Unofficial community mod - English edition - Preview build
 
 Back up your profile and game directory before installing.
@@ -6,7 +6,7 @@ Back up your profile and game directory before installing.
 QUICK START
 1. Close the game. Extract Rally Recharged.exe next to PMR.exe and Intrface.xpc.
    Use a writable folder. Keep a copy of your previous launcher if upgrading.
-2. Run Rally Recharged.exe. It extracts Rally021.dll. Play builds the selected
+2. Run Rally Recharged.exe. It extracts Rally02R.dll. Play builds the selected
    local game variant from your PMR.exe. Keep the files together.
    Your original executable and XPC archives remain untouched.
 3. Choose the monitor, resolution and window mode. Save stores your choices.
@@ -103,12 +103,15 @@ If Windows rejects a change, select the desktop resolution or Borderless Window.
 Reopen the launcher to move a windowed or borderless game to another monitor.
 
 UPGRADING AND UNINSTALLING
+Close the launcher and game. Back up your profile and game directory.
+Replace only Rally Recharged.exe. Start the new launcher instead of any
+older Test executable. The public build uses separate helper filenames.
 Previous fixed A/B font patches can stay installed. This release does not
 modify or restore XPC files. Keep any older Rally Backup folder. To undo
 an older patch, use its corresponding restore tool or original files.
 To play without live prompts, close the mod and use Play.exe. You may then
-remove Rally Recharged.exe, Rally021.dll, Full021.exe and Rally021.exe,
-plus any generated Full021_NNNN.exe or Rally021_NNNN.exe variants (NNNN is a four-digit code).
+remove Rally Recharged.exe, Rally02R.dll, Full02R.exe and Rally02R.exe,
+plus any generated Full02R_NNNN.exe or Rally02R_NNNN.exe variants (NNNN is a four-digit code).
 Delete RallyPlayers.txt to reset the saved player assignment.
 Settings.ini in Documents\Pac-Man World Rally is shared with the original.
 Settings.ini.launcher.bak stores the settings before the last launcher change.

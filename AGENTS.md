@@ -63,3 +63,26 @@ diff before committing. Apply this convention to new commits only.
 4. Leave the PR open until @luisbrasil explicitly authorizes merging that PR.
    Passing checks, a clean merge and permission to push or open a PR do not
    count as merge approval. Do not enable auto-merge.
+
+## 5. Version public releases and maintain the changelog
+
+- Start from the latest published version. Use MAJOR.MINOR.PATCH and prefix
+  public Git tags with `v`. Before 1.0, increment MINOR for new features
+  and PATCH for fixes to an existing public version. Reset PATCH to zero
+  when MINOR changes. Reserve 1.0.0 for the first stable release.
+- After 1.0, increment MAJOR for breaking changes, MINOR for compatible
+  features and PATCH for compatible fixes.
+- Label internal builds for the upcoming version, for example
+  `0.3.0-alpha.1`, `0.3.0-alpha.2`, `0.3.0-beta.1`. Keep numeric Windows
+  assembly versions valid and show the suffix in the launcher and reports.
+  Internal builds do not consume public patch numbers.
+- Use the GitHub pre-release flag for public previews, including plain
+  numeric tags such as `v0.2.0`. Never retag an existing release.
+- Track pending changes under Unreleased in CHANGELOG.md. Before publishing,
+  group them by player-visible change under one entry for the public version.
+  Include upgrade instructions, limitations and a link to pending tests.
+  Use English for the changelog, release notes and packaged guide.
+- Align the launcher, diagnostics, guide, release title, tag and archive
+  version. Keep generated filenames distinct from earlier test builds.
+  Build from the reviewed tree, run tests, inspect and scan the archive,
+  publish its SHA-256 and verify the public download against it.

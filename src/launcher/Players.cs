@@ -16,13 +16,13 @@ partial class Rally
         public string Name;
     }
 
-    [DllImport("Rally021.dll", ExactSpelling = true)]
+    [DllImport("Rally02R.dll", ExactSpelling = true)]
     static extern int ListPads([Out] Pad[] pads);
-    [DllImport("Rally021.dll", ExactSpelling = true)]
+    [DllImport("Rally02R.dll", ExactSpelling = true)]
     static extern int StartIdentify(IntPtr owner, [In] Guid[] ids, int count);
-    [DllImport("Rally021.dll", ExactSpelling = true)]
+    [DllImport("Rally02R.dll", ExactSpelling = true)]
     static extern int IdentifyPress();
-    [DllImport("Rally021.dll", ExactSpelling = true)]
+    [DllImport("Rally02R.dll", ExactSpelling = true)]
     static extern void StopIdentify();
 
     const string Auto = "Auto", KeysId = "Keyboard", First = "First";
