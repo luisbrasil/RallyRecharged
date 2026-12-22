@@ -2,34 +2,38 @@
 
 ## Unreleased
 
-## [0.2.0](https://github.com/luisbrasil/RallyRecharged/compare/v0.1.0...v0.2.0) - Multiplayer preview
+## [0.2.0](https://github.com/luisbrasil/RallyRecharged/compare/v0.1.0...v0.2.0) - 2026-12-22 - Local Multiplayer Preview
 
 ### Added
 
-- Assign controllers by name or use **Identify** for P1 through P4.
-  Any one player can use the keyboard. Selecting a device already in use
-  swaps the two assignments.
-- Local Circuit races with two to four players can now count toward the
-  active profile. The highest-ranked human supplies the result. A CPU win
-  still prevents gold. The game keeps its usual medal, record and unlock rules.
+- **Circuit** — In local races with two to four players, the highest-ranked
+  human now represents the active profile. If a CPU driver wins and P3 finishes
+  second, P3 earns silver. The game still applies its usual rules for personal
+  bests and cup unlocks. [#3](https://github.com/luisbrasil/RallyRecharged/pull/3)
+- **Controls** — P3 and P4 can now select a controller by name or use
+  **Identify**. Any one of the four players can use the keyboard. Choosing
+  another player's device swaps the two assignments.
+  [#4](https://github.com/luisbrasil/RallyRecharged/pull/4)
 
 ### Changed
 
-- **Auto** now fills individual slots from available devices. Choose
-  **Auto All** to restore the original device routing for everyone.
-- Existing P1 and P2 assignments carry over. P3 and P4 start on Auto.
+- **Launcher** — **Auto** now fills one player slot at a time while keeping
+  manual choices. Choose **Auto All** to restore the game's original routing.
+  When upgrading from v0.1.0, P1 and P2 keep their assignments and P3 and P4
+  start on **Auto**. [#4](https://github.com/luisbrasil/RallyRecharged/pull/4)
 
 ### Upgrading and testing
 
-Back up the game folder and profile, close the game and replace only
-`Rally Recharged.exe`. The public build uses its own generated files.
-Earlier internal builds labeled 0.2.0 and 0.2.1 are included in this preview.
+Close the game and launcher, back up the game folder and profile, then replace
+only `Rally Recharged.exe`. This preview uses separate helper files from the
+internal test builds. [#5](https://github.com/luisbrasil/RallyRecharged/pull/5)
 
 Install [DeMoPEx](https://gamebanana.com/mods/587432) separately for split-screen.
-Progress applies to new local results only. Network games are excluded.
-A two-player P1 gold persisted after restart in testing. Larger groups,
-other winners and physical controller combinations still need
-[manual testing](docs/MultiplayerTesting.md).
+Only new local Circuit results count. Earlier wins and network races are excluded.
+
+In a two-player test, P1's Grape Cup gold remained in the Hall of Fame after
+a restart. Wins by other players, larger groups and multiple physical controllers
+still need [in-game verification](docs/MultiplayerTesting.md).
 
 ## 0.1.0 - First public preview
 
