@@ -16,14 +16,28 @@ The Hall of Fame menu has separate award, points, race time and character fields
 difficulty. The results layout is consistent with a profile table starting at file offset
 0x120. Its complete interpretation is unverified. Do not use this inference to edit saves.
 
-## Open question
+## Local Circuit results in 0.2.0
 
-Does local multiplayer persist circuit results? The scoring loop includes all racers.
-That alone cannot establish the rules for writing a trophy. A report of a missing
-Grape Cup time on Hard motivates this test.
+The original result handler reads the human count (218) at 0x41A152 and skips
+record evaluation unless it equals one. The launcher installs its own selector
+in the verified local variant. It never opens a profile file for editing.
 
-Use independent copies of the same backed-up profile with no prior medal. Complete the same
-cup and difficulty solo, with player one winning in split screen, and with player two winning.
-Record the podium, any save messages and Hall of Fame values after a restart for each run.
-Compare results locally. Report observations without uploading saves. The next cup may
-require more than one gold medal, so its availability alone is inconclusive.
+For two to four human players, require Circuit mode (4), no network flag and a complete
+standings permutation. Slots 1 through the human count represent local players. The first
+one in the final order supplies the driver object for the entire evaluation.
+Use the actual overall position for the medal. The game decides independently
+whether to improve medal, points or time, so existing personal bests may remain.
+Solo play keeps the first eligible driver. Other multiplayer cases skip evaluation.
+
+The original mode dispatch at 0x41A227 retains its final-race check and unlock
+conditions. In isolated emulation with synthetic state, Grape gold on Hard
+triggered the pending Watermelon unlock only with Cherry gold on Hard as well.
+This does not confirm a physical disk write or an unlock notification.
+
+## In-game verification
+
+Back up the profile first. Use separate copies for solo and each local player winning
+with two, three and four players. Use Auto for more than two players. Check the podium, points, time, character and medal after a restart.
+Repeat with a CPU winner and an unfinished cup. Verify that a worse finish
+does not downgrade an existing medal and that network play remains unchanged.
+Do not upload profiles or game files.

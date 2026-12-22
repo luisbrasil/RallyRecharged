@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0 - In testing
+
+- Use the best human finish in a local Circuit with 2-4 players for the active profile.
+- Retain the game rules for medal upgrades, record comparisons and cup unlocks.
+
 ## 0.1.0 - First public preview
 
 - Choose a display, resolution up to 4K and window mode.
