@@ -14,7 +14,9 @@ ENTRY, RESUME, SKIP = 0x41A15E, 0x41A227, 0x41B64E
 STATE, ROSTER, VTABLE, ELIGIBLE, STACK = 0x100000, 0x120000, 0x124000, 0x125000, 0x13F000
 
 
-def select(order, humans=2, mode=4, network=0, eligible=(1, 2)):
+def select(order, humans=2, mode=4, network=0, eligible=None):
+    if eligible is None:
+        eligible = range(1, humans + 1)
     cpu = Uc(UC_ARCH_X86, UC_MODE_32)
     cpu.mem_map(0x400000, 0x50000)
     cpu.mem_map(STATE, 0x40000)
@@ -48,17 +50,18 @@ def select(order, humans=2, mode=4, network=0, eligible=(1, 2)):
 
     put(STACK + 0x20, mode)
     put(STATE + 0x34B4, network)
+    put(STATE + 0x212C, humans)
     put(STATE + 0x212E, len(order))
     for index, driver in enumerate(order):
         put(STATE + 0x2EB0 + index * 4, driver)
     put(VTABLE + 20, ELIGIBLE)
     # Deliberately place a CPU driver first in the linked list.
     put(ROSTER + 0x2C, ROSTER + 256)
-    for index, driver in enumerate((3, 1, 2), 1):
+    for index, driver in enumerate((5, 1, 2, 3, 4), 1):
         node = ROSTER + index * 256
         put(node, VTABLE)
         put(node + 0x4C, driver)
-        if index < 3:
+        if index < 5:
             put(node + 0x1C, node + 256)
     cpu.reg_write(UC_X86_REG_ESP, STACK)
     cpu.reg_write(UC_X86_REG_ESI, STATE)
@@ -84,7 +87,16 @@ if __name__ == "__main__":
         assert select(order, humans=1, eligible=(1,)) == (1, max(0, 3 - first))
     for invalid in ([], [1], [1, 1], [1, 2, 2], [0, 1, 2], [1, 2, 4], range(1, 10)):
         assert select(invalid) is None
-    for count in (0, 3, 4):
+    for count in (3, 4):
+        for positions in permutations(range(8), count):
+            others = iter(range(count + 1, 9))
+            order = [positions.index(i) + 1 if i in positions else next(others) for i in range(8)]
+            rank = min(positions)
+            assert select(order, humans=count) == (order[rank], max(0, 3 - rank))
+        assert select(range(1, count), humans=count) is None
+        assert select(range(1, count + 1), humans=count, network=1) is None
+        assert select(range(count, 0, -1), humans=count) == (count, 3)
+    for count in (0, 5):
         assert select([1, 2], humans=count) is None
     assert select([2, 1], eligible=(1,)) is None
     assert select([1, 2], network=1) is None

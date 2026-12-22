@@ -14,22 +14,26 @@ ENDM
     cmp eax, 1
     je SHORT roster
     cmp eax, 2
-    jne SHORT skipResult
+    jb SHORT skipResult
+    cmp eax, 4
+    ja SHORT skipResult
     cmp dword ptr [esp+20h], 4   ; Circuit
     jne SHORT skipResult
     cmp byte ptr [esi+34B4h], 0  ; Network: Game
     jne SHORT skipResult
 
     ; Human slots precede CPU slots. Use the game's settled standings,
-    ; including its own tie order. Only accept a complete pair of human IDs.
+    ; including its own tie order. Require every racer exactly once.
     movzx ecx, word ptr [esi+212Eh]
+    cmp ecx, eax
+    jb SHORT skipResult
     cmp ecx, 8
     ja SHORT skipResult
     xor edx, edx
     xor ebx, ebx                  ; visited racer IDs
 scanRank:
     cmp edx, ecx
-    jae SHORT ranked
+    jae SHORT roster
     mov eax, [esi+edx*4+2EB0h]
     inc edx
     dec eax
@@ -37,17 +41,13 @@ scanRank:
     jae SHORT skipResult
     bts ebx, eax
     jc SHORT skipResult
-    cmp eax, 1
-    ja SHORT scanRank
+    cmp ax, [esi+212Ch]
+    jae SHORT scanRank
     inc eax
     test ebp, ebp
     jnz SHORT scanRank
     mov ebp, eax
     jmp SHORT scanRank
-ranked:
-    and ebx, 3
-    cmp ebx, 3
-    jne SHORT skipResult
 roster:
     mov ecx, [esp+1Ch]
     transfer 0E8h, 041BF60h       ; race context
