@@ -22,8 +22,8 @@ The original result handler reads the human count (218) at 0x41A152 and skips
 record evaluation unless it equals one. The launcher installs its own selector
 in the verified local variant. It never opens a profile file for editing.
 
-For two human players, require Circuit mode (4), no network flag and a complete
-standings permutation. Slots 1 and 2 represent the local players. The first
+For two to four human players, require Circuit mode (4), no network flag and a complete
+standings permutation. Slots 1 through the human count represent local players. The first
 one in the final order supplies the driver object for the entire evaluation.
 Use the actual overall position for the medal. The game decides independently
 whether to improve medal, points or time, so existing personal bests may remain.
@@ -36,8 +36,8 @@ This does not confirm a physical disk write or an unlock notification.
 
 ## In-game verification
 
-Back up the profile first. Use separate copies for solo, P1 winning and P2
-winning. Check the podium, points, time, character and medal after a restart.
+Back up the profile first. Use separate copies for solo and each local player winning
+with two, three and four players. Use Auto for more than two players. Check the podium, points, time, character and medal after a restart.
 Repeat with a CPU winner and an unfinished cup. Verify that a worse finish
 does not downgrade an existing medal and that network play remains unchanged.
 Do not upload profiles or game files.

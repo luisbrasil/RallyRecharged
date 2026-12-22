@@ -43,8 +43,8 @@ Check [security notes](SECURITY.md) before running the launcher.
   The mod updates game textures directly. Recognition depends on the font and controller driver.
 - Local input status report and a backup of the previous settings file.
 
-In the 0.2.0 development build, local two-player Circuit results use the higher-ranked
-human driver for the active profile. The game still checks cup completion and awards
+In the 0.2.0 development build, local Circuit results with 2-4 players use the highest-ranked
+human driver for the active profile. Use **Auto** for three or four players. The game still checks cup completion and awards
 medals and unlocks. Back up your profile before testing. Persistence after a restart
 still needs in-game confirmation. See [Circuit testing](docs/Progression.md).
 

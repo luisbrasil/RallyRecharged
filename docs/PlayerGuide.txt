@@ -21,12 +21,13 @@ online play. Rally Recharged assigns devices and does not enable multiplayer.
 https://gamebanana.com/mods/587432
 
 LOCAL CUP PROGRESS (EXPERIMENTAL)
-In a local two-player Circuit, the higher-ranked human driver represents
+In a local Circuit with 2-4 players, the highest-ranked human represents
 the active profile. If the CPU wins, you cannot earn gold. The game keeps
 its usual rules for best times, points, medals and unlocking the next cup.
 This applies to future results only. It does not import earlier wins.
 Back up your profile before testing. Check the Hall of Fame after restarting.
-Network games and sessions with more than two players are excluded.
+Network games are excluded. Choose Auto for three or four players so the
+game can assign all connected controllers. Manual assignment covers P1/P2.
 
 TWO-PLAYER INPUT
 Select a controller by name for each player or choose Keyboard for one player.
