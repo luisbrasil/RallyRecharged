@@ -8,8 +8,8 @@ Configure a modern display, calibrate a gamepad and switch menu prompts while pl
 **Version 0.2.1 (in testing)** lets P1 through P4 select controllers by name.
 Click **Identify** beside a player and press a button on their controller.
 One player can use the keyboard. Selecting an assigned device swaps the two rows.
-Choose **Auto All** for the game's original routing. Multiple physical controllers
-still need in-game validation.
+Choose **Auto All** for the game's original routing. See the
+[multiplayer test checklist](docs/MultiplayerTesting.md) for confirmed results and pending tests.
 
 ## Install and play
 
