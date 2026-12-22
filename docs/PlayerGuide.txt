@@ -1,4 +1,4 @@
-RALLY RECHARGED 0.1.0  |  Pac-Man World Rally for Windows
+RALLY RECHARGED 0.2.0  |  Pac-Man World Rally for Windows
 Unofficial community mod - English edition - Preview build
 
 Back up your profile and game directory before installing.
@@ -6,7 +6,7 @@ Back up your profile and game directory before installing.
 QUICK START
 1. Close the game. Extract Rally Recharged.exe next to PMR.exe and Intrface.xpc.
    Use a writable folder. Keep a copy of your previous launcher if upgrading.
-2. Run Rally Recharged.exe. It extracts Rally010.dll. Play builds the selected
+2. Run Rally Recharged.exe. It extracts Rally020.dll. Play builds the selected
    local game variant from your PMR.exe. Keep the files together.
    Your original executable and XPC archives remain untouched.
 3. Choose the monitor, resolution and window mode. Save stores your choices.
@@ -19,6 +19,14 @@ Install it separately for split-screen and LAN play. For online play over
 a virtual LAN, follow the mod author's instructions. We have not tested
 online play. Rally Recharged assigns devices and does not enable multiplayer.
 https://gamebanana.com/mods/587432
+
+LOCAL CUP PROGRESS (EXPERIMENTAL)
+In a local two-player Circuit, the higher-ranked human driver represents
+the active profile. If the CPU wins, you cannot earn gold. The game keeps
+its usual rules for best times, points, medals and unlocking the next cup.
+This applies to future results only. It does not import earlier wins.
+Back up your profile before testing. Check the Hall of Fame after restarting.
+Network games and sessions with more than two players are excluded.
 
 TWO-PLAYER INPUT
 Select a controller by name for each player or choose Keyboard for one player.
@@ -95,8 +103,8 @@ Previous fixed A/B font patches can stay installed. This release does not
 modify or restore XPC files. Keep any older Rally Backup folder. To undo
 an older patch, use its corresponding restore tool or original files.
 To play without live prompts, close the mod and use Play.exe. You may then
-remove Rally Recharged.exe, Rally010.dll, Full010.exe and Rally010.exe,
-plus any generated Full010_NN.exe or Rally010_NN.exe variants (NN is a number).
+remove Rally Recharged.exe, Rally020.dll, Full020.exe and Rally020.exe,
+plus any generated Full020_NN.exe or Rally020_NN.exe variants (NN is a number).
 Delete RallyPlayers.txt to reset the saved player assignment.
 Settings.ini in Documents\Pac-Man World Rally is shared with the original.
 Settings.ini.launcher.bak stores the settings before the last launcher change.
