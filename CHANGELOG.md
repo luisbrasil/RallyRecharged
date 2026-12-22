@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 - In testing
+
+- Assign controllers by name or Identify for P1 through P4.
+- Allow one keyboard owner in any slot and preserve existing P1/P2 preferences.
+- Fill unassigned rows automatically and restore native routing with Auto All.
+
 ## 0.2.0 - In testing
 
 - Use the best human finish in a local Circuit with 2-4 players for the active profile.

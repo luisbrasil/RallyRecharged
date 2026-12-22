@@ -36,8 +36,12 @@ This does not confirm a physical disk write or an unlock notification.
 
 ## In-game verification
 
+In the 0.2.0 test build, P1 won Grape in local two-player mode and the gold
+medal persisted after restarting. Other winners and unlock notifications
+still need verification.
+
 Back up the profile first. Use separate copies for solo and each local player winning
-with two, three and four players. Use Auto for more than two players. Check the podium, points, time, character and medal after a restart.
+with two, three and four players. Check the podium, points, time, character and medal after a restart.
 Repeat with a CPU winner and an unfinished cup. Verify that a worse finish
 does not downgrade an existing medal and that network play remains unchanged.
 Do not upload profiles or game files.

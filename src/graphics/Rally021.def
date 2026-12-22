@@ -1,4 +1,4 @@
-LIBRARY Rally020
+LIBRARY Rally021
 EXPORTS
  glLoadIdentity=OPENGL32.glLoadIdentity
  glOrtho=OPENGL32.glOrtho
