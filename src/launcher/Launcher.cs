@@ -9,8 +9,8 @@ using System.Windows.Forms;
 using System.Runtime.InteropServices;
 [assembly:System.Reflection.AssemblyTitle("Rally Recharged")]
 [assembly:System.Reflection.AssemblyProduct("Rally Recharged • Community Mod")]
-[assembly:System.Reflection.AssemblyVersion("0.2.1.0")]
-[assembly:System.Reflection.AssemblyFileVersion("0.2.1.0")]
+[assembly:System.Reflection.AssemblyVersion("0.2.0.0")]
+[assembly:System.Reflection.AssemblyFileVersion("0.2.0.0")]
 partial class Rally : Form
 {
     [DllImport("user32.dll")]
@@ -43,12 +43,12 @@ partial class Rally : Form
     ComboBox mon, res, windowMode;
     static string GameFile(bool full, int layout)
     {
-        return (full ? "Full021" : "Rally021") + (layout == 0 ? "" : "_" + layout.ToString("D4")) + ".exe";
+        return (full ? "Full02R" : "Rally02R") + (layout == 0 ? "" : "_" + layout.ToString("D4")) + ".exe";
     }
 
     static Process Running(bool full)
     {
-        var names = new Regex(full ? @"^Full021(_[0-5]{4})?\.exe$" : @"^Rally021(_[0-5]{4})?\.exe$", RegexOptions.IgnoreCase);
+        var names = new Regex(full ? @"^Full02R(_[0-5]{4})?\.exe$" : @"^Rally02R(_[0-5]{4})?\.exe$", RegexOptions.IgnoreCase);
         Process match = null;
         foreach (var proc in Process.GetProcesses())
         {
@@ -399,7 +399,7 @@ partial class Rally : Form
         if (File.Exists(file))
         {
             if (Hash(File.ReadAllBytes(file)) != Hash(bytes))
-                throw new Exception(name + " differs from the 0.2.1 build. Move it to a backup folder and relaunch.");
+                throw new Exception(name + " differs from the 0.2.0 build. Move it to a backup folder and relaunch.");
             return;
         }
         string temp = file + "." + Guid.NewGuid() + ".tmp";
@@ -412,7 +412,7 @@ partial class Rally : Form
         if (!File.Exists(original) || !File.Exists(Path.Combine(dir, "Intrface.xpc")))
             throw new Exception("Put Rally Recharged.exe next to PMR.exe and Intrface.xpc.");
         ReadOriginal();
-        Supply("Rally021.dll", Resource("Rally021.dll"));
+        Supply("Rally02R.dll", Resource("Rally02R.dll"));
         Directory.CreateDirectory(docs);
         if (!File.Exists(ini))
             File.WriteAllBytes(ini, Resource("default.ini"));
@@ -471,12 +471,12 @@ partial class Rally : Form
     static string PrepareSession(bool full, int layout)
     {
         byte[] b = ReadOriginal();
-        Encoding.ASCII.GetBytes("Rally021.dll").CopyTo(b, 0x10887a);
+        Encoding.ASCII.GetBytes("Rally02R.dll").CopyTo(b, 0x10887a);
         BitConverter.GetBytes(0x10887a).CopyTo(b, 0x108078);
         if (!full)
             foreach (int offset in new[] { 783338, 783383, 783400, 783733 })
                 new byte[] { 131, 196, 8, 49, 192, 144 }.CopyTo(b, offset);
-        if (Hash(b) != (full ? "6E5FF9AE4E79D4829B73BC6E9BCF8BD2893DD6CE76AA1E14AA0B8DABE9E79896" : "3BF06211444E1DADF17F23901B99F1B8F653208F81C7E1B4471A1F6CA99A5836"))
+        if (Hash(b) != (full ? "096D9A2FA1C56A607F1687EB9B129BE27F8CE587CDE886E75F9C1639A931368B" : "D8446E33C0081905EA4EE240C41687EB408D64B192BC9BCBD22A99C63806E645"))
             throw new Exception("Game build verification failed.");
         byte[] circuit = Resource("Circuit.bin");
         if (circuit.Length != 0x1A227 - 0x1A15E)
@@ -501,7 +501,7 @@ partial class Rally : Form
         var d = Block(text, "Display Settings");
         game = Running(false);
         opened = game != null;
-        Text = "Pac-Man World Rally  |  Rally Recharged 0.2.1";
+        Text = "Pac-Man World Rally  |  Rally Recharged 0.2.0";
         BackColor = Color.FromArgb(17, 26, 43);
         ForeColor = Color.White;
         Font = new Font("Segoe UI", 9.5f);

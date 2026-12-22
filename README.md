@@ -5,7 +5,7 @@
 An unofficial Windows mod for the English PC release of **Pac-Man World Rally**.
 Configure a modern display, calibrate a gamepad and switch menu prompts while playing.
 
-**Version 0.2.1 (in testing)** lets P1 through P4 select controllers by name.
+**Version 0.2.0 (public preview)** lets P1 through P4 select controllers by name.
 Click **Identify** beside a player and press a button on their controller.
 One player can use the keyboard. Selecting an assigned device swaps the two rows.
 Choose **Auto All** for the game's original routing. See the
@@ -46,7 +46,7 @@ Check [security notes](SECURITY.md) before running the launcher.
 
 In local Circuit with 2-4 players, the highest-ranked human represents the active
 profile. A player confirmed that P1's Grape gold in a two-player game persisted
-after restarting in the 0.2.0 test build. Other winners and larger groups still
+after restarting in the internal 0.2.0 build. Other winners and larger groups still
 need in-game confirmation. See [Circuit testing](docs/Progression.md).
 
 ## How it works

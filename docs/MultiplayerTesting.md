@@ -1,15 +1,15 @@
 # Local multiplayer test checklist
 
-Use this checklist for the 0.2.1 development build and later builds. A merged
+Use this checklist for the 0.2.0 public preview and later builds. A merged
 change or a passing Windows build does not complete a hardware test. Check a
 box only after observing the expected result in the game. Record the exact
 build tested. The public 0.1.0 preview predates these changes.
 
 ## Evidence so far
 
-- **In game, 0.2.0** - P1 won Grape in a two-player Circuit. The gold medal
+- **In game, internal 0.2.0** - P1 won Grape in a two-player Circuit. The gold medal
   remained in the Hall of Fame after the game restarted.
-- **On hardware, 0.2.1** - The launcher recognized one controller, loaded
+- **On hardware, internal 0.2.1** - The launcher recognized one controller, loaded
   the previous P1 controller and P2 keyboard settings, and reopened saved
   settings. The game reached the menu with and without DeMoPEx.
 - **Simulated** - Tests covered 200 manual input layouts and 2,072 placements
@@ -72,4 +72,4 @@ game files and saves.
 
 | Date | Build or commit | Case | Devices and assignments | Expected | Observed after restart | Result or issue |
 | --- | --- | --- | --- | --- | --- | --- |
-| Earlier test | 0.2.0 | Grape, two players | P1 winner | Gold | Gold persisted | Passed |
+| Earlier test | Internal 0.2.0 | Grape, two players | P1 winner | Gold | Gold persisted | Passed |
